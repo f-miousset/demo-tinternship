@@ -47,16 +47,16 @@ if [ "$healthy" -ne 1 ]; then
 fi
 
 echo "--- probing the SPA"
-curl -sf "$BASE/" | grep -q '<div id="root">' || fail "/ did not serve the SPA shell"
+grep -q '<div id="root">' < <(curl -sf "$BASE/") || fail "/ did not serve the SPA shell"
 code=$(curl -s -o /dev/null -w '%{http_code}' "$BASE/applications/1")
 [ "$code" = "200" ] || fail "deep-link fallback returned $code"
 
 headers=$(curl -sI "$BASE/")
-echo "$headers" | grep -qi "^content-security-policy: .*script-src 'self'" || fail "the CSP header is missing from the shell"
-echo "$headers" | grep -qi "connect-src 'self'" || fail "the CSP no longer pins connect-src to this origin"
-echo "$headers" | grep -qi "frame-ancestors 'none'" || fail "the shell may be framed by other sites"
-curl -s "$BASE/theme-boot.js" | grep -q 'data-theme' || fail "/theme-boot.js did not serve the boot script"
-curl -sI "$BASE/manifest.webmanifest" | grep -qi "content-type: application/manifest+json" \
+grep -qi "^content-security-policy: .*script-src 'self'" <<<"$headers" || fail "the CSP header is missing from the shell"
+grep -qi "connect-src 'self'" <<<"$headers" || fail "the CSP no longer pins connect-src to this origin"
+grep -qi "frame-ancestors 'none'" <<<"$headers" || fail "the shell may be framed by other sites"
+grep -q 'data-theme' < <(curl -s "$BASE/theme-boot.js") || fail "/theme-boot.js did not serve the boot script"
+grep -qi "content-type: application/manifest+json" < <(curl -sI "$BASE/manifest.webmanifest") \
   || fail "the manifest is not served as application/manifest+json"
 # Read whole, then searched: `curl | grep -q` on a large body fails under
 # pipefail, because grep exits at its first match and curl dies of SIGPIPE.
@@ -67,12 +67,12 @@ code=$(curl -s -o /dev/null -w '%{http_code}' "$BASE/assets/missing.js")
 
 echo "--- probing the prebuilt documents"
 preview=$(curl -sI "$BASE/api/applications/artifacts/1000/preview")
-echo "$preview" | grep -qi "content-type: text/html" || fail "a preview is not served as HTML"
-echo "$preview" | grep -qi "frame-ancestors 'self'" || fail "a preview cannot be framed by the app"
+grep -qi "content-type: text/html" <<<"$preview" || fail "a preview is not served as HTML"
+grep -qi "frame-ancestors 'self'" <<<"$preview" || fail "a preview cannot be framed by the app"
 download=$(curl -sI "$BASE/api/applications/artifacts/1000/export")
-echo "$download" | grep -qi "content-type: application/vnd.openxmlformats-officedocument.wordprocessingml.document" \
+grep -qi "content-type: application/vnd.openxmlformats-officedocument.wordprocessingml.document" <<<"$download" \
   || fail "a download is not served as .docx"
-echo "$download" | grep -qi '^content-disposition: attachment; filename="Resume_Alex_Martin' || fail "a download has no filename"
+grep -qi '^content-disposition: attachment; filename="Resume_Alex_Martin' <<<"$download" || fail "a download has no filename"
 code=$(curl -s -o /dev/null -w '%{http_code}' "$BASE/api/config")
 [ "$code" = "404" ] || fail "/api/config returned $code — the server must not answer API calls"
 echo "shell, CSP, boot script, manifest, seed, previews and downloads all served as themselves"

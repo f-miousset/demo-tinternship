@@ -2,6 +2,21 @@
 
 Newest first. Each entry: what happened, how it showed, what fixed it.
 
+### shellcheck 0.12 made `cmd | grep -q` a lint failure (SC2337) — 2026-12-10
+The laptop's Homebrew shellcheck went **0.11.0 → 0.12.0** on 2026-12-04 (a
+nightly Homebrew upgrade), and 0.12 adds **SC2337**: under `set -o pipefail`, a
+`cmd | grep -q` can report the *writer's* SIGPIPE (141) when grep exits on its
+first match — a pass read as a fail, intermittently, depending on the pipe
+buffer. `make verify` went red on an untouched `main`; CI stayed green, because
+the runner image's shellcheck is still **0.9.0**, which has no such rule.
+
+**Fixed, not suppressed** (2026-12-10): `ci/smoke.sh` (10 lines). grep now reads its input from
+a here-string (`grep -q … <<<"$var"`) or a process substitution
+(`grep -q … < <(curl -sf …)`), so there is no pipeline whose status could lie.
+Clean on both 0.12.0 and the runner's 0.9.0. Neither version is pinned: code
+must lint clean on both, and a rule a laptop upgrade adds is fixed the same day.
+The seed check below (2026-10-08) had already been rewritten this way after it fired for real; the other ten lines were the same bug waiting for a larger body.
+
 ### The demo shipped without a service worker — 2026-10-08
 Found on the live origin, not by any check: `navigator.serviceWorker` had no
 registration, so the demo could not be installed as an app. `main.demo.tsx`
