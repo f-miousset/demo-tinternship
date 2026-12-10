@@ -235,6 +235,8 @@ export function InterviewSection({ onBriefReady }: { onBriefReady?: () => void }
             onKeyDown={(event) => {
               if (event.key === "Enter" && !event.shiftKey) {
                 event.preventDefault();
+                // An IME confirms its candidate with Enter: not a send.
+                if (event.nativeEvent.isComposing || event.keyCode === 229) return;
                 void send();
               }
             }}

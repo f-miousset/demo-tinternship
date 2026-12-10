@@ -35,7 +35,7 @@ import type { Application, ApplicationStatus } from "../lib/types";
  */
 function ranked(applications: Application[]): Application[] {
   const score = (application: Application) => application.job?.fit_score || -1;
-  return [...applications].sort(
+  return applications.toSorted(
     (a, b) => Number(b.pinned) - Number(a.pinned) || score(b) - score(a),
   );
 }

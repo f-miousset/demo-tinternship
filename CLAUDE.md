@@ -39,6 +39,7 @@ are trusted.
 | [verification.md](documentation/verification.md) | the gate, CI, the privacy check, Renovate |
 | [mobile-and-pwa.md](documentation/mobile-and-pwa.md) | the Demo pill, the toast, anything at 375 px |
 | [gotchas.md](documentation/gotchas.md) | **before changing anything clever** — every trap already fallen into |
+| [AUDIT.md](documentation/AUDIT.md) | **before touching the front end** — open web-quality findings (Modern Web Guidance), and what was fixed or dismissed |
 
 ---
 
