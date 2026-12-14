@@ -6,6 +6,34 @@ What is known to be wrong in this project's front end and not fixed yet, with wh
 
 ## Open
 
+### A-005 · The glass has no blur outside Safari: the minifier keeps only `-webkit-backdrop-filter`
+- **Found:** 2026-12-14, by the running-container sweep in
+  `~/docker/documentation/liquid-glass-recipe.md` → *The Prefix Trap*, after
+  eight other projects were fixed for the same bug that day
+- **Where:** `app/frontend/src/index.css`: `-webkit-backdrop-filter` at lines 298, 330, 378, 413 and 427; `-webkit-mask-image` at 349; `-webkit-text-size-adjust` at 148; `-webkit-appearance` at 553. In the CSS that `demo-tinternship-app` serves, 5 rules keep
+  `-webkit-backdrop-filter` with no unprefixed twin, including `.glass` and `.glass-heavy`.
+- **Guide:** `css`; the rule itself is the recipe's *Prefix Trap* section
+- **What is wrong:** the source writes `backdrop-filter` and
+  `-webkit-backdrop-filter` side by side. Lightning CSS, Vite 8's CSS minifier,
+  merges such a pair into the last-written declaration, which here is the
+  prefixed one. Chromium and Firefox ignore that form, so every glass pane
+  computes `backdrop-filter: none` there: a flat tint instead of glass. Safari,
+  the phone, looks right, which is why nobody saw it. The `text-size-adjust` and
+  `appearance` pairs, where present, collapse the same way (Chrome on Android
+  reads only the unprefixed `text-size-adjust`).
+- **Why not fixed now:** found at the end of a sweep that was scoped to other
+  projects. The owner chose on 2026-12-14 to record it rather than fix it then.
+- **Fix:** delete the `-webkit-backdrop-filter`, `-webkit-mask-image`,
+  `-webkit-text-size-adjust` and `-webkit-appearance` declaration lines listed
+  above, keeping every unprefixed twin. `-webkit-backdrop-filter` stays only
+  inside the `@supports not (…)` query. Copy `scripts/check-built-css.mjs` from
+  `~/dev/gi-utc` into app/frontend/, set its `MUST_BLUR` to `.glass` and `.glass-heavy`, and change `build`
+  to `tsc -b && vite build && node scripts/check-built-css.mjs`. Then lint clean, check at
+  375 px in Light and Dark that the glass computes a `blur(…)`, add a dated
+  `gotchas.md` entry, commit, push, and redeploy with `up -d --build`. The copy
+  steps and pitfalls are in the recipe section above.
+- **Severity:** visual · medium
+
 ### A-001 · Textareas auto-grow in JavaScript, not with `field-sizing: content`
 - **Found:** 2026-12-10, whole-repo audit
 - **Where:** `app/frontend/src/components/account/PromptPanel.tsx:77`, `app/frontend/src/routes/ApplicationPage.tsx:990`
