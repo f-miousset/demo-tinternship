@@ -8,7 +8,7 @@ What is known to be wrong in this project's front end and not fixed yet, with wh
 
 ### A-005 · The glass has no blur outside Safari: the minifier keeps only `-webkit-backdrop-filter`
 - **Found:** 2026-12-14, by the running-container sweep in
-  `~/docker/documentation/liquid-glass-recipe.md` → *The Prefix Trap*, after
+  the Liquid Glass recipe's *Prefix Trap* section, after
   eight other projects were fixed for the same bug that day
 - **Where:** `app/frontend/src/index.css`: `-webkit-backdrop-filter` at lines 298, 330, 378, 413 and 427; `-webkit-mask-image` at 349; `-webkit-text-size-adjust` at 148; `-webkit-appearance` at 553. In the CSS that `demo-tinternship-app` serves, 5 rules keep
   `-webkit-backdrop-filter` with no unprefixed twin, including `.glass` and `.glass-heavy`.
@@ -27,7 +27,7 @@ What is known to be wrong in this project's front end and not fixed yet, with wh
   `-webkit-text-size-adjust` and `-webkit-appearance` declaration lines listed
   above, keeping every unprefixed twin. `-webkit-backdrop-filter` stays only
   inside the `@supports not (…)` query. Copy `scripts/check-built-css.mjs` from
-  `~/dev/gi-utc` into app/frontend/, set its `MUST_BLUR` to `.glass` and `.glass-heavy`, and change `build`
+  the gi-utc project into app/frontend/, set its `MUST_BLUR` to `.glass` and `.glass-heavy`, and change `build`
   to `tsc -b && vite build && node scripts/check-built-css.mjs`. Then lint clean, check at
   375 px in Light and Dark that the glass computes a `blur(…)`, add a dated
   `gotchas.md` entry, commit, push, and redeploy with `up -d --build`. The copy
@@ -52,3 +52,4 @@ What is known to be wrong in this project's front end and not fixed yet, with wh
 - **A-002** · `app/frontend/src/components/account/InterviewSection.tsx:236` [`ime-safe-enter-submit`] — Enter handler now returns early while an IME is composing (`nativeEvent.isComposing || keyCode === 229`, the guide's Safari-safe form) — fixed 2026-12-10 in the audit commit.
 - **A-003** · `app/frontend/src/components/jobs/SearchChat.tsx:260` [`ime-safe-enter-submit`] — Enter handler now returns early while an IME is composing (`nativeEvent.isComposing || keyCode === 229`, the guide's Safari-safe form) — fixed 2026-12-10 in the audit commit.
 - **A-004** · `app/frontend/src/routes/TrackerPage.tsx:38` [`js/copying-array-methods`] — copy-then-sort/reverse → `toSorted()` / `toReversed()` — fixed 2026-12-10 in the audit commit.
+- **A-006** · `System` did not show what it resolves to [`dark-mode-toggle` → *Three-state toggles*; recipe § 4.1b] — on a light device System and Light looked identical. Now the public guide page `docs/`: `Auto` gets a CSS sun/moon badge from `html[data-theme]`, and `theme.js` now sets `aria-pressed` on the three buttons and `aria-label="Auto, currently light|dark"`. The app itself inherits tinternship's change on its next `make sync`. Fixed 2026-12-14; `make verify` passes.

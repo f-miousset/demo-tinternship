@@ -65,6 +65,15 @@ main { max-width: 760px; margin: 0 auto; padding-bottom: 64px; }
 :root[data-choice="system"] [data-set-theme="system"],
 :root[data-choice="light"] [data-set-theme="light"],
 :root[data-choice="dark"] [data-set-theme="dark"] { background: var(--surface); color: var(--text); box-shadow: 0 1px 3px rgb(0 0 0 / 0.12); }
+/* Auto wears a small sun or moon for what it resolves to right now (Liquid Glass
+   recipe § 4.1b, 2026-12-14): otherwise Auto and Light look identical on a
+   light device. theme.js gives it the matching "currently …" label. */
+[data-set-theme="system"]::after {
+  content: "\2600\FE0E" / "";
+  display: inline-grid; place-items: center; width: 12px; height: 12px; margin-inline-start: 5px;
+  border-radius: 50%; background: var(--text); color: var(--bg); font-size: 9px; line-height: 1; vertical-align: -1px;
+}
+:root[data-theme="dark"] [data-set-theme="system"]::after { content: "\263E\FE0E" / ""; }
 
 .hero { padding: 40px 0 8px; }
 .hero h1 { font-size: clamp(30px, 7vw, 44px); line-height: 1.1; margin: 0 0 12px; letter-spacing: -0.02em; }
