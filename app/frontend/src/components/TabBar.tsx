@@ -1,6 +1,6 @@
 import { type CSSProperties, type MouseEvent, type PointerEvent, type ReactNode, useEffect, useRef, useState } from "react";
 import { NavLink, useLocation, useNavigate } from "react-router-dom";
-import { navStroke } from "./ui";
+import { SETUP_PENDING_ID, navStroke } from "./ui";
 
 /** One tab: the faces `NAV` in `Layout.tsx` gives both of its renders. */
 export type TabItem = {
@@ -34,12 +34,12 @@ export function DueCount({ count, decorative = false }: { count: number; decorat
   if (decorative) {
     return <span data-count={count} className={`${shape} before:content-[attr(data-count)]`} />;
   }
+  // What the number means is spoken as part of the link's name rather than
+  // hidden in a `title` (A-011): "Tracker 3 applications with no reply".
   return (
-    <span
-      title={`${count} application${count === 1 ? "" : "s"} with no reply — the follow-up email is waiting on the Tracker`}
-      className={shape}
-    >
+    <span className={shape}>
       {count}
+      <span className="sr-only"> application{count === 1 ? "" : "s"} with no reply</span>
     </span>
   );
 }
@@ -257,7 +257,9 @@ export function TabBar({
           <NavLink
             key={item.to}
             to={item.to}
-            title={setupComplete ? undefined : "Finish your account setup first"}
+            // The reason it is dimmed, as a description pointing at the strip
+            // in the header that says so (a `title` until 2026-12-16, A-011).
+            aria-describedby={setupComplete ? undefined : SETUP_PENDING_ID}
             draggable={false}
             data-covered={lens === null && index === position ? "" : undefined}
             className={`${cell} text-ink-800 dark:text-ink-100 ${setupComplete ? "" : "opacity-40"}`}

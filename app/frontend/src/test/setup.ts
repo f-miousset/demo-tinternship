@@ -26,10 +26,39 @@ if (!("scrollTo" in Element.prototype)) {
   Object.defineProperty(Element.prototype, "scrollTo", { value: () => {}, writable: true });
 }
 
-// jsdom implements no `matchMedia` at all, and `lib/theme.ts` asks it what the
-// device wants. The module guards for that — a browser too old to answer gets
-// the light theme — so without a stub every theme test would silently assert
-// against the guard rather than against the logic.
+// jsdom (30) has <dialog> but no showModal()/close(): its HTMLDialogElement is
+// an empty class. `Modal` is a native modal since 2026-12-13, so give jsdom the
+// two methods it calls, with the spec's observable effects: `open` toggles, and
+// close() fires `close` asynchronously (a queued task, as in a browser). Esc
+// arrives as a cancelable `cancel` on the topmost open dialog, then a close.
+// The top layer, inertness and focus return are the browser's and are checked
+// in one (documentation/testing.md).
+if (typeof HTMLDialogElement !== "undefined" && !HTMLDialogElement.prototype.showModal) {
+  HTMLDialogElement.prototype.showModal = function showModal(this: HTMLDialogElement) {
+    if (this.open) throw new DOMException("already open", "InvalidStateError");
+    this.setAttribute("open", "");
+  };
+  HTMLDialogElement.prototype.close = function close(this: HTMLDialogElement) {
+    if (!this.open) return;
+    this.removeAttribute("open");
+    setTimeout(() => this.dispatchEvent(new Event("close")), 0);
+  };
+  document.addEventListener("keydown", (event) => {
+    if (event.key !== "Escape") return;
+    const top = [...document.querySelectorAll("dialog[open]")].at(-1) as HTMLDialogElement | undefined;
+    if (top && top.dispatchEvent(new Event("cancel", { cancelable: true }))) top.close();
+  });
+}
+
+// `lib/theme.ts` asks `matchMedia` what the device wants, and the tests need to
+// *change* that answer mid-session. jsdom before 31.1 implemented no
+// `matchMedia` at all; 31.1 added one that always answers "no match" and can
+// never be told the sun went down. So the stub is installed unconditionally.
+// Until 2026-12-14 it was guarded by `typeof window.matchMedia !== "function"`,
+// and the jsdom 31.1 bump (Renovate #109, #110) turned that guard off: the real
+// one won, and the two tests that flip the device went red with 'light'.
+// Without a controllable stub every theme test would silently assert against
+// the light fallback rather than against the logic.
 //
 // It lives here rather than in the one test that needs it because it has to be
 // installed *before* the test file's imports run: `theme.ts` subscribes to the
@@ -45,31 +74,29 @@ export function setSystemDark(dark: boolean): void {
   mediaListeners.forEach((listener) => listener({ matches: dark } as MediaQueryListEvent));
 }
 
-if (typeof window.matchMedia !== "function") {
-  Object.defineProperty(window, "matchMedia", {
-    writable: true,
-    value: (query: string) => ({
-      media: query,
-      get matches() {
-        return query.includes("dark") && systemDark;
-      },
-      onchange: null,
-      addEventListener: (_type: string, listener: (event: MediaQueryListEvent) => void) => {
-        mediaListeners.add(listener);
-      },
-      removeEventListener: (_type: string, listener: (event: MediaQueryListEvent) => void) => {
-        mediaListeners.delete(listener);
-      },
-      addListener: (listener: (event: MediaQueryListEvent) => void) => {
-        mediaListeners.add(listener);
-      },
-      removeListener: (listener: (event: MediaQueryListEvent) => void) => {
-        mediaListeners.delete(listener);
-      },
-      dispatchEvent: () => false,
-    }),
-  });
-}
+Object.defineProperty(window, "matchMedia", {
+  writable: true,
+  value: (query: string) => ({
+    media: query,
+    get matches() {
+      return query.includes("dark") && systemDark;
+    },
+    onchange: null,
+    addEventListener: (_type: string, listener: (event: MediaQueryListEvent) => void) => {
+      mediaListeners.add(listener);
+    },
+    removeEventListener: (_type: string, listener: (event: MediaQueryListEvent) => void) => {
+      mediaListeners.delete(listener);
+    },
+    addListener: (listener: (event: MediaQueryListEvent) => void) => {
+      mediaListeners.add(listener);
+    },
+    removeListener: (listener: (event: MediaQueryListEvent) => void) => {
+      mediaListeners.delete(listener);
+    },
+    dispatchEvent: () => false,
+  }),
+});
 
 // jsdom under recent Node may lack localStorage unless configured. Provide a
 // clean in-memory fallback and wipe it between tests.

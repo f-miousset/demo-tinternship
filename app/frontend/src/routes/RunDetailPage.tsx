@@ -1,5 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
-import { useState } from "react";
+import { useId, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 
 import { Badge, Card, EmptyState, ScoreBadge, SectionTitle, Spinner } from "../components/ui";
@@ -72,7 +72,7 @@ export function RunDetailPage() {
           ["Est. cost", `$${run.cost_usd.toFixed(4)}`],
         ].map(([label, value]) => (
           <Card key={label as string}>
-            <p className="text-xs uppercase tracking-wide text-ink-500">{label as string}</p>
+            <p className="text-xs uppercase tracking-wide text-ink-500 dark:text-ink-400">{label as string}</p>
             <p className="mt-1 text-lg font-semibold tabular-nums">{value as string}</p>
           </Card>
         ))}
@@ -135,21 +135,21 @@ export function RunDetailPage() {
                 onClick={() => toggle(event.id)}
                 className="flex w-full flex-wrap items-center gap-x-2.5 gap-y-1 px-3 py-2 text-left text-sm"
               >
-                <span className="w-8 shrink-0 text-xs tabular-nums text-ink-400">{event.seq}</span>
+                <span className="w-8 shrink-0 text-xs tabular-nums text-ink-500 dark:text-ink-400">{event.seq}</span>
                 <Badge tone={PHASE_TONE[event.phase] ?? "neutral"}>{event.phase}</Badge>
                 {event.agent_name && <span className="font-medium">{event.agent_name}</span>}
-                <span className="w-full min-w-0 truncate text-ink-500 sm:w-auto sm:flex-1">
+                <span className="w-full min-w-0 truncate text-ink-500 dark:text-ink-400 sm:w-auto sm:flex-1">
                   {event.summary}
                 </span>
                 {event.total_tokens > 0 && (
-                  <span className="text-xs tabular-nums text-ink-400">
+                  <span className="text-xs tabular-nums text-ink-500 dark:text-ink-400">
                     {event.prompt_tokens}→{event.output_tokens}
                   </span>
                 )}
                 {event.latency_ms > 0 && (
-                  <span className="text-xs tabular-nums text-ink-400">{event.latency_ms}ms</span>
+                  <span className="text-xs tabular-nums text-ink-500 dark:text-ink-400">{event.latency_ms}ms</span>
                 )}
-                <span className="text-xs text-ink-300">{expanded ? "▾" : "▸"}</span>
+                <span aria-hidden="true" className="text-xs text-ink-500 dark:text-ink-400">{expanded ? "▾" : "▸"}</span>
               </button>
 
               {expanded && (
@@ -172,7 +172,7 @@ export function RunDetailPage() {
                       {JSON.stringify(event.payload, null, 2)}
                     </Section>
                   )}
-                  <p className="text-xs text-ink-400">
+                  <p className="text-xs text-ink-500 dark:text-ink-400">
                     {new Date(event.created_at).toLocaleString()}
                     {event.model && ` · ${event.model}`}
                     {event.prompt_version_id && ` · prompt v-id ${event.prompt_version_id}`}
@@ -188,10 +188,18 @@ export function RunDetailPage() {
 }
 
 function Section({ label, children }: { label: string; children: string }) {
+  const id = useId();
   return (
     <div>
-      <h4 className="mb-1 text-xs font-semibold uppercase tracking-wide text-ink-500">{label}</h4>
-      <pre className="max-h-80 overflow-auto whitespace-pre-wrap break-words rounded bg-ink-100 p-2.5 text-xs leading-relaxed dark:bg-ink-950">
+      <h4 id={id} className="mb-1 text-xs font-semibold uppercase tracking-wide text-ink-500 dark:text-ink-400">{label}</h4>
+      {/* A scroll box a keyboard can reach (Safari does not make scrollers
+          focusable on its own), named by its heading — A-007, Modern Web
+          Guidance `html` § 2. */}
+      <pre
+        tabIndex={0}
+        role="region"
+        aria-labelledby={id}
+        className="max-h-80 overflow-auto whitespace-pre-wrap break-words rounded bg-ink-100 p-2.5 text-xs leading-relaxed dark:bg-ink-950">
         {children}
       </pre>
     </div>

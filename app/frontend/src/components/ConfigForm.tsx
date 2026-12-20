@@ -17,6 +17,10 @@
  * to assert `.env says …`, which was simply false for the knobs `.env` does not
  * mention. See documentation/configuration.md.
  *
+ * A `toggle` knob is an on/off switch — follow-up reminders is the one so far.
+ * Its draft is the string "true" or "false" like every other field's, and only
+ * becomes a boolean in the payload.
+ *
  * Models come from both providers — the Gemini API and the machine's own Ollama
  * — grouped in the dropdown and starred where the backend has evidence for the
  * pick. The star is per field: a model that scores artifacts well is not
@@ -53,19 +57,34 @@ function toDraft(fields: ConfigField[]): Draft {
   return Object.fromEntries(fields.map((field) => [field.key, String(field.value)]));
 }
 
-/** The payload the backend wants: numbers as numbers, models as trimmed text. */
-function toPayload(fields: ConfigField[], draft: Draft): Record<string, string | number> {
+/** The payload the backend wants: numbers as numbers, switches as booleans,
+ *  models as trimmed text. */
+function toPayload(
+  fields: ConfigField[],
+  draft: Draft,
+): Record<string, string | number | boolean> {
   return Object.fromEntries(
     fields.map((field) => [
       field.key,
-      field.kind === "number" ? Number(draft[field.key]) : draft[field.key].trim(),
+      field.kind === "number"
+        ? Number(draft[field.key])
+        : field.kind === "toggle"
+          ? draft[field.key] === "true"
+          : draft[field.key].trim(),
     ]),
   );
+}
+
+/** How a default reads in "Default is … — use it". */
+function shown(field: ConfigField, value: ConfigField["default"]): string {
+  if (field.kind === "toggle") return value ? "on" : "off";
+  return String(value);
 }
 
 /** Why this value cannot be saved, or "" if it can. Mirrors the backend checks. */
 function problem(field: ConfigField, raw: string): string {
   const value = raw.trim();
+  if (field.kind === "toggle") return "";
   if (field.kind === "model") return value ? "" : "Required";
   const number = Number(value);
   if (!value || Number.isNaN(number)) return "Must be a number";
@@ -237,7 +256,9 @@ function FieldRow({
         {field.overridden && <Badge tone="info">changed from default</Badge>}
       </label>
 
-      {field.kind === "model" ? (
+      {field.kind === "toggle" ? (
+        <Switch id={id} on={value === "true"} onChange={(on) => onChange(String(on))} />
+      ) : field.kind === "model" ? (
         <ModelPicker
           id={id}
           value={value}
@@ -264,7 +285,7 @@ function FieldRow({
       <span className="mt-1 block text-xs text-ink-500 dark:text-ink-400">
         {field.help}
         {field.kind === "number" && field.min !== null && field.max !== null && (
-          <span className="text-ink-400 dark:text-ink-500">
+          <span className="text-ink-500 dark:text-ink-400">
             {" "}
             ({field.min}–{field.max})
           </span>
@@ -279,7 +300,7 @@ function FieldRow({
           onClick={() => onChange(String(field.default))}
           className="mt-1 text-xs text-ink-500 underline decoration-dotted underline-offset-2 transition hover:text-accent-600 dark:text-ink-400"
         >
-          Default is {String(field.default)} — use it
+          Default is {shown(field, field.default)} — use it
         </button>
       )}
 
@@ -303,6 +324,47 @@ function FieldRow({
         </span>
       )}
     </div>
+  );
+}
+
+/**
+ * An on/off switch, 44px tall on a phone like every other control here.
+ *
+ * A `button` with `role="switch"` rather than a checkbox: the whole pill is the
+ * target, and it says "On" / "Off" in words so it does not rely on colour.
+ */
+function Switch({
+  id,
+  on,
+  onChange,
+}: {
+  id: string;
+  on: boolean;
+  onChange: (next: boolean) => void;
+}) {
+  return (
+    <button
+      id={id}
+      type="button"
+      role="switch"
+      aria-checked={on}
+      onClick={() => onChange(!on)}
+      className="flex min-h-11 items-center gap-3 text-sm text-ink-800 sm:min-h-9 dark:text-ink-100"
+    >
+      <span
+        aria-hidden
+        className={`relative inline-flex h-6 w-11 shrink-0 rounded-full transition ${
+          on ? "brand-gradient" : "bg-ink-200 dark:bg-ink-700"
+        }`}
+      >
+        <span
+          className={`absolute top-0.5 size-5 rounded-full bg-white shadow transition-transform ${
+            on ? "translate-x-5.5" : "translate-x-0.5"
+          }`}
+        />
+      </span>
+      {on ? "On" : "Off"}
+    </button>
   );
 }
 

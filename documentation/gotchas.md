@@ -79,3 +79,12 @@ symptom is a `seed-check` diff of small integers only.
 `make seed` deletes and rewrites `demo/static/`; a dev server that reloads in
 that window gets a 404 for `/demo-data/seed.json`. Harmless — reload after the
 builder finishes.
+
+### `CSSProperties` is not assignable, in `app/`, after `make app-test` — 2026-12-20
+During the v2 sync `make verify` passed, `make app-test` passed, and the next
+`make verify` failed `tsc` in `app/frontend/src/components/ui.tsx`. Nothing had
+changed but `node_modules`: `app-test` runs `npm ci` in `app/frontend`, which
+installed `@types/react` 19.3.4, while this checkout's own `node_modules` was
+still on 19.3.0 from before Renovate's bump — two copies of React's types in
+one program. `npm ci` at the root fixed it. CI never sees it (fresh installs);
+locally, **`npm ci` here whenever `git pull` moved `package-lock.json`**.

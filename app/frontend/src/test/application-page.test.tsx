@@ -210,6 +210,14 @@ describe("the application page", () => {
     expect(screen.getByRole("button", { name: "HR pre-call" })).toBeTruthy();
   });
 
+  it("offers Offer declined right after Offer", async () => {
+    renderApp("/applications/1");
+
+    await screen.findByRole("heading", { name: "Nimbus Labs" });
+    const labels = screen.getAllByRole("button").map((b) => b.textContent);
+    expect(labels.indexOf("Offer declined")).toBe(labels.indexOf("Offer") + 1);
+  });
+
   it("has no application-plan tab", async () => {
     renderApp("/applications/1");
 
@@ -735,6 +743,11 @@ describe("the application page", () => {
     });
 
     it("auto-resizes to fit its content", async () => {
+      // jsdom claims `field-sizing` support; the measuring fallback (A-001) is
+      // what this test exercises, so play an engine without it.
+      const supports = CSS.supports.bind(CSS);
+      vi.spyOn(CSS, "supports").mockImplementation(((...args: [string, string?]) =>
+        args[0] === "field-sizing" ? false : supports(...(args as [string, string]))) as typeof CSS.supports);
       stubApi({
         "/api/applications/1": application({ notes: "Line 1\nLine 2\nLine 3\nLine 4\nLine 5" }),
       });
@@ -756,6 +769,16 @@ describe("the application page", () => {
 
       fireEvent.change(field, { target: { value: "More notes added to trigger resize" } });
       expect(field.style.height).toBe("162px");
+      vi.restoreAllMocks();
+    });
+
+    it("leaves the sizing to CSS where field-sizing exists", async () => {
+      stubApi({ "/api/applications/1": application({ notes: "Line 1\nLine 2" }) });
+      renderApp("/applications/1");
+      const field = (await screen.findByRole("textbox", { name: "Your notes" })) as HTMLTextAreaElement;
+      fireEvent.change(field, { target: { value: "More notes" } });
+      // jsdom reports support, so no script measured anything.
+      expect(field.style.height).toBe("");
     });
   });
 

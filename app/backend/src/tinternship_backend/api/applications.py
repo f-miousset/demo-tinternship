@@ -11,6 +11,7 @@ from sqlmodel import col, select
 
 from ..db.engine import session_scope
 from ..db.models import (
+    OFFER_STATUSES,
     Application,
     ApplicationArtifact,
     ApplicationEvent,
@@ -309,7 +310,7 @@ def update_application(application_id: int, body: StatusUpdate):
             if body.status == ApplicationStatus.APPLIED and application.applied_at is None:
                 application.applied_at = utcnow()
             if body.status in {
-                ApplicationStatus.OFFER,
+                *OFFER_STATUSES,
                 ApplicationStatus.REJECTED,
                 ApplicationStatus.GHOSTED,
                 ApplicationStatus.WITHDRAWN,

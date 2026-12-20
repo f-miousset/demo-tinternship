@@ -165,7 +165,7 @@ function FollowUpRow({
           <span className="block text-sm font-medium">
             {followUp.job.company || "Unknown company"}
           </span>
-          <span className="block truncate text-xs text-ink-500">{followUp.job.title}</span>
+          <span className="block truncate text-xs text-ink-500 dark:text-ink-400">{followUp.job.title}</span>
         </span>
         <span className="flex shrink-0 items-center gap-1.5">
           <Badge tone="warn">silent {followUp.days_silent}d</Badge>
@@ -379,6 +379,7 @@ function SilenceLine({
   const quiet = `Nothing has happened here for ${silence.days} day${silence.days === 1 ? "" : "s"}.`;
   if (silence.due) return <>{quiet}</>;
   if (!silence.waiting) return <>{quiet} Nobody owes you a reply on this one.</>;
+  if (!silence.reminders) return <>{quiet} Ask for one whenever you want.</>;
   return (
     <>
       {quiet} {hasDraft ? "Written early — " : ""}The Tracker raises it at{" "}

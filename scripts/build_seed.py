@@ -8,7 +8,7 @@ date and employer resolver, the preview renderer, the .docx writer, the job and
 artifact serialisers and the rubrics — against an empty database in a temporary
 directory. That is the point: the browser mock then serves bodies the backend
 itself produced, instead of a hand-typed imitation that drifts from it on the
-next resync (documentation/syncing-from-v2.md).
+next resync (documentation/syncing.md).
 
 Outputs, all committed:
 

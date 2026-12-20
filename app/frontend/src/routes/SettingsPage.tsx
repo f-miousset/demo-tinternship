@@ -294,7 +294,7 @@ export function SettingsPage() {
 
         <div className="mt-4 flex flex-col items-stretch gap-3 sm:flex-row sm:flex-wrap sm:items-end">
           <label className="block sm:min-w-56 sm:flex-1">
-            <span className="mb-1 block text-xs font-medium uppercase tracking-wide text-ink-500">
+            <span className="mb-1 block text-xs font-medium uppercase tracking-wide text-ink-500 dark:text-ink-400">
               Type {phrase} to confirm
             </span>
             <input

@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 
-import { Button, ErrorNote, Spinner } from "../ui";
+import { Button, ErrorNote, Spinner, WithHint } from "../ui";
 import { Markdown } from "../Markdown";
 import type { RunPhase } from "../../lib/types";
 import type { ChatTurn } from "./searchReply";
@@ -85,7 +85,6 @@ export function SearchChat({
               ? "border-accent-500 bg-accent-500/10 text-accent-700 dark:border-accent-500/40 dark:bg-accent-500/20 dark:text-accent-300"
               : "border-ink-200 bg-white text-ink-700 hover:border-ink-300 hover:bg-ink-50 dark:border-ink-700 dark:bg-ink-900 dark:text-ink-200 dark:hover:bg-ink-800"
           }`}
-          title={showHistory ? "Hide sent messages history" : "Show sent messages history"}
           aria-expanded={showHistory}
           aria-label="History of sent messages"
         >
@@ -138,8 +137,7 @@ export function SearchChat({
                 <button
                   type="button"
                   onClick={clear}
-                  className="text-xs text-ink-400 transition hover:text-accent-600 dark:hover:text-accent-400"
-                  title="Clear all sent messages"
+                  className="text-xs text-ink-500 dark:text-ink-400 transition hover:text-accent-600 dark:hover:text-accent-400"
                 >
                   Clear all
                 </button>
@@ -147,7 +145,7 @@ export function SearchChat({
               <button
                 type="button"
                 onClick={() => setShowHistory(false)}
-                className="rounded-chip p-1 text-ink-400 transition hover:bg-ink-100 hover:text-ink-700 dark:hover:bg-ink-800 dark:hover:text-ink-200"
+                className="rounded-chip p-1 text-ink-500 dark:text-ink-400 transition hover:bg-ink-100 hover:text-ink-700 dark:hover:bg-ink-800 dark:hover:text-ink-200"
                 aria-label="Close history"
               >
                 ✕
@@ -166,19 +164,22 @@ export function SearchChat({
                   key={item.id}
                   className="group flex items-center justify-between gap-2 rounded-control border border-ink-100 bg-ink-50/70 p-2 text-xs transition hover:border-accent-500/40 hover:bg-ink-100 dark:border-ink-800 dark:bg-ink-950/40 dark:hover:bg-ink-800/80"
                 >
+                  {/* The full message as a hint, since the line truncates
+                      (a `title` until 2026-12-16, AUDIT A-011). */}
+                  <WithHint hint={item.text} describe={false}>
                   <button
                     type="button"
                     onClick={() => selectHistoryItem(item.text)}
                     className="min-w-0 flex-1 text-left"
-                    title={`Use "${item.text}"`}
                   >
                     <p className="truncate font-medium text-ink-900 dark:text-ink-100">
                       {item.text}
                     </p>
-                    <p className="text-[10px] text-ink-400 dark:text-ink-500">
+                    <p className="text-[10px] text-ink-500 dark:text-ink-400">
                       {formatHistoryTime(item.timestamp)}
                     </p>
                   </button>
+                  </WithHint>
 
                   <div className="flex shrink-0 items-center gap-1.5">
                     <button
@@ -191,9 +192,8 @@ export function SearchChat({
                     <button
                       type="button"
                       onClick={() => remove(item.id)}
-                      className="rounded-chip p-1 text-ink-400 transition hover:bg-ink-200/60 hover:text-accent-600 dark:hover:bg-ink-700 dark:hover:text-accent-400"
+                      className="rounded-chip p-1 text-ink-500 dark:text-ink-400 transition hover:bg-ink-200/60 hover:text-accent-600 dark:hover:bg-ink-700 dark:hover:text-accent-400"
                       aria-label={`Remove "${item.text}" from history`}
-                      title="Remove from history"
                     >
                       ✕
                     </button>
@@ -265,7 +265,7 @@ export function SearchChat({
               }
             }}
             placeholder="A company, a kind of role, a city… (Enter to send)"
-            className="w-full resize-none rounded-control border border-ink-200 bg-white px-3 py-2.5 text-sm outline-none focus:border-accent-500 focus:ring-2 focus:ring-accent-500/20 disabled:opacity-60 sm:py-2 dark:border-ink-700 dark:bg-ink-950 dark:text-ink-100"
+            className="w-full resize-none rounded-control border border-ink-200 bg-white px-3 py-2.5 text-sm outline-hidden focus:border-accent-500 focus:ring-2 focus:ring-accent-500/20 disabled:opacity-60 sm:py-2 dark:border-ink-700 dark:bg-ink-950 dark:text-ink-100"
           />
         </label>
         <Button className="shrink-0" onClick={send} disabled={running || !draft.trim()}>

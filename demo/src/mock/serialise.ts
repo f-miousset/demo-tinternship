@@ -42,6 +42,12 @@ function setting(state: State, key: string, fallback: number): number {
   return field ? Number(field.value) : fallback;
 }
 
+/** A `toggle` knob — `services/follow_up.py::enabled` reads the only one so far. */
+function switchedOn(state: State, key: string, fallback: boolean): boolean {
+  const field = state.settings.fields.find((item) => item.key === key);
+  return field ? field.value === true || field.value === "true" : fallback;
+}
+
 /** `services/recency.py::score` — the match, discounted by age. */
 export function rankScore(state: State, fit: number, age: number | null): number {
   const FLOOR = 0.3;
@@ -99,6 +105,8 @@ export function silenceOf(state: State, application: StoredApplication) {
     waiting,
     sendable: !UNSENT.includes(application.status),
     due: waiting && days >= afterDays,
+    // So the application page does not promise a nudge that is switched off.
+    reminders: switchedOn(state, "follow_ups_enabled", true),
   };
 }
 
@@ -131,8 +139,10 @@ export function listApplications(state: State, view: string) {
 }
 
 /** `services/follow_up.py::due` — silent long enough, most silent first. */
-export function followUps(state: State): { after_days: number; follow_ups: FollowUp[] } {
+export function followUps(state: State): { after_days: number; enabled: boolean; follow_ups: FollowUp[] } {
   const afterDays = Math.max(1, setting(state, "follow_up_after_days", 14));
+  // Reminders off in Settings: no badge, no panel — `services/follow_up.py::pending`.
+  if (!switchedOn(state, "follow_ups_enabled", true)) return { after_days: afterDays, enabled: false, follow_ups: [] };
   const found: FollowUp[] = [];
   for (const application of state.applications) {
     if (application.trashed_at) continue;
@@ -164,7 +174,7 @@ export function followUps(state: State): { after_days: number; follow_ups: Follo
     });
   }
   found.sort((a, b) => b.days_silent - a.days_silent);
-  return { after_days: afterDays, follow_ups: found };
+  return { after_days: afterDays, enabled: true, follow_ups: found };
 }
 
 /** `services/onboarding.py::setup_state`. */

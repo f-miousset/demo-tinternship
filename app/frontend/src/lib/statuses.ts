@@ -14,6 +14,7 @@ export const STATUS_LABEL: Record<ApplicationStatus, string> = {
   technical_test: "Technical test",
   manager_interview: "Manager interview",
   offer: "Offer",
+  offer_declined: "Offer declined",
   rejected: "Rejected",
   ghosted: "Ghosted",
   withdrawn: "Withdrawn",
@@ -31,6 +32,13 @@ export const INTERVIEW_STATUSES: readonly ApplicationStatus[] = [
   "technical_test",
   "manager_interview",
 ];
+
+/**
+ * An offer, whether or not you took it. `offer_declined` (2026-10-25) is an
+ * offer you turned down — still a yes from the company, so every tally that
+ * counts offers counts both. The backend's `OFFER_STATUSES` is the same two.
+ */
+export const OFFER_STATUSES: readonly ApplicationStatus[] = ["offer", "offer_declined"];
 
 export function isInterview(status: ApplicationStatus): boolean {
   return INTERVIEW_STATUSES.includes(status);

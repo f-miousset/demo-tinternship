@@ -19,7 +19,7 @@ import type { ApplicationStatus } from "./types";
  *
  * `onFill` is the text that reads on `fill` — white where the fill is dark
  * enough, near-black where it is not (amber, the light greys, the two lighter
- * teals, and preparing in the dark theme). `tint` is the same hue faint, for a tab that is not selected.
+ * teals, the light violet of offer declined, and preparing in the dark theme). `tint` is the same hue faint, for a tab that is not selected.
  */
 export const STATUS_COLOR: Record<
   ApplicationStatus,
@@ -68,6 +68,13 @@ export const STATUS_COLOR: Record<
     fill: "bg-violet-600 dark:bg-violet-500",
     onFill: "text-white",
     tint: "bg-violet-600/15 dark:bg-violet-500/25",
+  },
+  // The offer's hue, lighter: the same answer, which you said no to. A ramp
+  // like the interview rounds', told apart from offer by lightness.
+  offer_declined: {
+    fill: "bg-violet-300 dark:bg-violet-200",
+    onFill: "text-ink-950",
+    tint: "bg-violet-300/25 dark:bg-violet-200/25",
   },
   rejected: {
     fill: "bg-red-600 dark:bg-red-500",

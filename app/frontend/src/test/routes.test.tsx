@@ -29,7 +29,7 @@ describe("the route table", () => {
     ["/traces", "Traces & audit"],
   ])("%s renders its page", async (path, heading) => {
     renderApp(path);
-    expect(await screen.findByRole("heading", { name: heading })).toBeTruthy();
+    expect(await screen.findByRole("heading", { name: heading, level: 2 })).toBeTruthy();
   });
 
   // Nothing is stubbed for either id, so both land on the state a real missing
@@ -42,6 +42,25 @@ describe("the route table", () => {
     expect(await screen.findByText(message)).toBeTruthy();
   });
 
+  // A-007: an SPA route change is silent unless the shell says it. Each screen
+  // gets its own tab title and exactly one `<h1>` (visually hidden — the
+  // visible heading is the page's own `<h2>`), and the skip link aims at it.
+  it.each([
+    ["/jobs", "Jobs"],
+    ["/tracker", "Tracker"],
+    ["/settings", "Settings"],
+    ["/traces/1", "Run trace"],
+  ])("%s titles the tab and the page", async (path, name) => {
+    renderApp(path);
+    const h1s = await screen.findAllByRole("heading", { level: 1 });
+    expect(h1s).toHaveLength(1);
+    expect(h1s[0].textContent).toBe(name);
+    expect(document.title).toBe(`${name} · Tinternship`);
+    expect(screen.getByRole("link", { name: "Skip to content" }).getAttribute("href")).toBe(
+      `#${h1s[0].id}`,
+    );
+  });
+
   it("sends the root to Jobs", async () => {
     renderApp("/");
     expect(await screen.findByRole("heading", { name: "Job postings" })).toBeTruthy();
@@ -51,7 +70,7 @@ describe("the route table", () => {
     "keeps the old %s bookmark working by redirecting to Account",
     async (path) => {
       renderApp(path);
-      expect(await screen.findByRole("heading", { name: "Account" })).toBeTruthy();
+      expect(await screen.findByRole("heading", { name: "Account", level: 2 })).toBeTruthy();
     },
   );
 });

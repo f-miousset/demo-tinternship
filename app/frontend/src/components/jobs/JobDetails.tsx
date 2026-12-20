@@ -28,7 +28,7 @@ export function JobDetails({ job, heading = true }: { job: Job; heading?: boolea
 
       {job.fit_rationale && (
         <div>
-          <h4 className="text-xs font-semibold uppercase tracking-wide text-ink-500">
+          <h4 className="text-xs font-semibold uppercase tracking-wide text-ink-500 dark:text-ink-400">
             Why this score
           </h4>
           <Markdown className="mt-1 text-sm">{job.fit_rationale}</Markdown>
@@ -66,7 +66,7 @@ export function JobDetails({ job, heading = true }: { job: Job; heading?: boolea
       )}
       {job.requirements?.length > 0 && (
         <div>
-          <h4 className="text-xs font-semibold uppercase tracking-wide text-ink-500">
+          <h4 className="text-xs font-semibold uppercase tracking-wide text-ink-500 dark:text-ink-400">
             Requirements
           </h4>
           <BulletList items={job.requirements} />
@@ -74,7 +74,7 @@ export function JobDetails({ job, heading = true }: { job: Job; heading?: boolea
       )}
       {job.nice_to_have?.length > 0 && (
         <div>
-          <h4 className="text-xs font-semibold uppercase tracking-wide text-ink-500">
+          <h4 className="text-xs font-semibold uppercase tracking-wide text-ink-500 dark:text-ink-400">
             Nice to have
           </h4>
           <BulletList items={job.nice_to_have} />

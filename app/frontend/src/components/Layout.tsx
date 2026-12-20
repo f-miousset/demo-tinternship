@@ -1,5 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
 import { NavLink, Navigate, Outlet, useLocation } from "react-router-dom";
 import { api } from "../lib/api";
 import { useFollowUps } from "../lib/followUps";
@@ -9,7 +9,7 @@ import { useScrolled } from "../lib/useScrolled";
 import ParticleWordmark from "./ParticleWordmark";
 import { DueCount, TabBar } from "./TabBar";
 import { ThemeButton } from "./ThemeSwitch";
-import { Badge, CORNER_BUTTON, NAV_GRADIENT, NavGradients, navStroke } from "./ui";
+import { Badge, CORNER_BUTTON, NAV_GRADIENT, NavGradients, SETUP_PENDING_ID, WithHint, navStroke } from "./ui";
 
 // Jobs and Tracker are the two halves of the app, not an ordered walkthrough —
 // each gets its own colour so you can aim at one without reading the label. On a
@@ -113,6 +113,30 @@ const UTILITY_NAV = [
  */
 const OPEN_WHILE_INCOMPLETE = /^\/(account|settings|traces)(\/|$)/;
 
+/**
+ * What each screen is called, for the tab title and the page's one `<h1>`.
+ *
+ * Added 2026-12-16 (documentation/AUDIT.md A-007, Modern Web Guidance
+ * `accessibility` § Titles / § Headings): until then every route was titled
+ * "Tinternship" and no page had an `<h1>` — each screen's visible heading is a
+ * `SectionTitle` `<h2>`, which stays as it is. The `<h1>` is visually hidden,
+ * so the design does not change; it is what a screen reader lands on after a
+ * route change and what the skip link aims at.
+ */
+const SCREENS: [RegExp, string][] = [
+  [/^\/jobs/, "Jobs"],
+  [/^\/tracker/, "Tracker"],
+  [/^\/applications\//, "Application"],
+  [/^\/account/, "Account"],
+  [/^\/settings/, "Settings"],
+  [/^\/traces\/./, "Run trace"],
+  [/^\/traces/, "Traces"],
+];
+
+function screenName(pathname: string): string {
+  return SCREENS.find(([pattern]) => pattern.test(pathname))?.[1] ?? "Tinternship";
+}
+
 export function Layout() {
   const location = useLocation();
   const online = useOnline();
@@ -141,6 +165,22 @@ export function Layout() {
     if (window.scrollY !== 0) window.scrollTo(0, 0);
   }, [location.pathname]);
 
+  // A route change in an SPA is silent to a screen reader: no new document, no
+  // new title. Retitle the tab, and — on a change, never on the first load —
+  // move focus to the new screen's heading so the next Tab starts there
+  // rather than back in the header (Modern Web Guidance `html` § 6).
+  const screen = screenName(location.pathname);
+  const heading = useRef<HTMLHeadingElement>(null);
+  const firstRoute = useRef(true);
+  useEffect(() => {
+    document.title = screen === "Tinternship" ? screen : `${screen} · Tinternship`;
+    if (firstRoute.current) {
+      firstRoute.current = false;
+      return;
+    }
+    heading.current?.focus({ preventScroll: true });
+  }, [location.pathname, screen]);
+
   // Which of the header's two phone shapes to wear. Nothing has scrolled under
   // it yet, so it is still part of the top of the screen rather than a layer
   // floating above the page. Above `sm` the attribute is inert — the CSS that
@@ -149,6 +189,14 @@ export function Layout() {
 
   return (
     <div className="flex min-h-dvh flex-col">
+      {/* The header puts six stops before any content on a laptop; this is
+          the one that skips them. Hidden until it has keyboard focus. */}
+      <a
+        href="#screen"
+        className="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-50 focus:rounded-control focus:bg-white focus:px-3 focus:py-2 focus:text-sm focus:font-medium focus:text-ink-900 focus:shadow-lg dark:focus:bg-ink-900 dark:focus:text-ink-100"
+      >
+        Skip to content
+      </a>
       <NavGradients />
       {/* A card floating clear of all four edges rather than a bar welded to
           the top one — the same object the tab bar is, at the other end of the
@@ -210,7 +258,7 @@ export function Layout() {
                   <NavLink
                     key={item.to}
                     to={item.to}
-                    title={setupComplete ? undefined : "Finish your account setup first"}
+                    aria-describedby={setupComplete ? undefined : SETUP_PENDING_ID}
                     className={({ isActive }) =>
                       `inline-flex items-center gap-1.5 rounded-lg border border-transparent px-3 py-1.5 text-sm font-semibold tracking-tight transition ${
                         isActive ? item.selected : NAV_IDLE
@@ -272,10 +320,11 @@ export function Layout() {
               <div className="ml-auto flex shrink-0 items-center gap-1">
                 <ThemeButton />
                 {UTILITY_NAV.map((item) => (
+                  // What the screen holds, as a hover/focus hint and a
+                  // description — a `title` until 2026-12-16 (A-011).
+                  <WithHint key={item.to} hint={item.title}>
                   <NavLink
-                    key={item.to}
                     to={item.to}
-                    title={item.title}
                     aria-label={item.label}
                     className={CORNER_BUTTON}
                   >
@@ -292,6 +341,7 @@ export function Layout() {
                       {item.icon}
                     </svg>
                   </NavLink>
+                  </WithHint>
                 ))}
               </div>
             </div>
@@ -307,24 +357,35 @@ export function Layout() {
                 is a fixed 56px capsule at every width, and that is what makes it
                 read as one floating object; two badges squeezed in beside the
                 wordmark on a 375px screen would break it. */}
-            {(!online || (config && !config.gemini_configured)) && (
-              <div className="gutter flex flex-wrap items-center gap-2 border-t border-ink-900/10 py-2 dark:border-white/10">
-                {!online && (
-                  <Badge tone="warn" title="Nothing will load until the connection is back">
-                    offline
-                  </Badge>
-                )}
-                {config && !config.gemini_configured && (
-                  <Badge tone="bad" title="Set GOOGLE_API_KEY — no agent can run without it">
-                    no API key
-                  </Badge>
-                )}
-              </div>
-            )}
+            {/* An always-mounted live region around the strip (2026-12-16,
+                AUDIT A-013): losing the network changes what every screen can
+                do, and a region that mounts together with its text is not
+                announced. Empty, it has no height, so the header's measured
+                shapes are unchanged.
+
+                What each badge means is printed, not hidden in a `title` a
+                phone cannot show (A-011) — and the API key's sentence is the
+                first line of the warnings list just below, so it is not said
+                twice. */}
+            <div role="status">
+              {(!online || (config && !config.gemini_configured)) && (
+                <div className="gutter flex flex-wrap items-center gap-2 border-t border-ink-900/10 py-2 dark:border-white/10">
+                  {!online && (
+                    <>
+                      <Badge tone="warn">offline</Badge>
+                      <span className="text-xs text-ink-600 dark:text-ink-300">
+                        Nothing will load until the connection is back.
+                      </span>
+                    </>
+                  )}
+                  {config && !config.gemini_configured && <Badge tone="bad">no API key</Badge>}
+                </div>
+              )}
+            </div>
 
             {!setupComplete && (
               <div className="gutter flex flex-wrap items-center gap-x-3 gap-y-1 border-t border-accent-500/30 bg-accent-500/10 py-2 text-xs">
-                <span className="text-ink-700 dark:text-ink-200">
+                <span id={SETUP_PENDING_ID} className="text-ink-700 dark:text-ink-200">
                   Your account setup is not finished — the agents have no profile, brief or playbook
                   to work from yet.
                 </span>
@@ -360,6 +421,9 @@ export function Layout() {
           short pages (like Jobs with an empty deck), keeping the dock pinned at
           the identical level across all routes. */}
       <main className="gutter pb-tabbar mx-auto w-full max-w-6xl flex-1 pt-5 sm:pt-6 min-h-[calc(100lvh-var(--header-float,4rem))] sm:min-h-0">
+        <h1 id="screen" ref={heading} tabIndex={-1} className="sr-only">
+          {screen}
+        </h1>
         {gated ? <Navigate to="/account" replace /> : <Outlet />}
       </main>
 

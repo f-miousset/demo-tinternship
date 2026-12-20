@@ -44,14 +44,14 @@ export interface ConfigField {
   key: string;
   label: string;
   help: string;
-  kind: "model" | "number";
+  kind: "model" | "number" | "toggle";
   min: number | null;
   max: number | null;
   step: number | null;
   /** Which providers a model field accepts — the search model is Gemini-only. */
   providers: string[];
-  value: string | number;
-  default: string | number;
+  value: string | number | boolean;
+  default: string | number | boolean;
   overridden: boolean;
 }
 
@@ -260,7 +260,8 @@ export interface Job {
  *  state, which the candidate can only guess at. Legacy rows were rewritten to
  *  `applied` by the backend's own retirement migration. `interview` was split
  *  into the four rounds on 2026-10-05, its rows moved to `hr_pre_call` the same
- *  way. Labels and the group are in `lib/statuses.ts`. */
+ *  way. `offer_declined` was added on 2026-10-25. Labels and the groups are in
+ *  `lib/statuses.ts`. */
 export type ApplicationStatus =
   | "saved"
   | "preparing"
@@ -270,6 +271,7 @@ export type ApplicationStatus =
   | "technical_test"
   | "manager_interview"
   | "offer"
+  | "offer_declined"
   | "rejected"
   | "ghosted"
   | "withdrawn";
@@ -340,6 +342,8 @@ export interface Application {
     waiting: boolean;
     sendable: boolean;
     due: boolean;
+    /** Whether the Tracker raises silent applications at all — a Settings switch. */
+    reminders: boolean;
   };
 }
 
@@ -528,6 +532,8 @@ export interface ContactsResult {
 export interface FollowUpsResponse {
   /** The threshold in force, so the UI states the real number rather than "14". */
   after_days: number;
+  /** Reminders switched off in Settings: `follow_ups` is then always empty. */
+  enabled: boolean;
   follow_ups: FollowUp[];
 }
 

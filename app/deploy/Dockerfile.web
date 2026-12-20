@@ -3,7 +3,7 @@
 # API container ahead of this one. That is the same arrangement the Vite dev
 # proxy creates locally, so dev and production agree about where /api lives.
 
-FROM node:24-alpine AS build
+FROM node:26-alpine AS build
 WORKDIR /src
 
 # npm ci from the lockfile alone, before the sources, so a change to a component

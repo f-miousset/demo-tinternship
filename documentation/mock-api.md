@@ -4,7 +4,7 @@
 |---|---|
 | `install.ts` | replaces `window.fetch` for same-origin `/api/*`; everything else passes through |
 | `routes.ts` | the route table — one entry per endpoint the app calls, each naming the backend handler it stands in for — and the agent runs |
-| `serialise.ts` | the backend's read side: deck order (`recency.score`), Tracker views, follow-up silence, setup progress, trace stats |
+| `serialise.ts` | the backend's read side: deck order (`recency.score`), Tracker views, follow-up silence and the reminders switch, setup progress, trace stats |
 | `store.ts` | the visitor's state: seeding, date shifting, saving to localStorage, reset |
 | `http.ts` | JSON and error responses, and `sse()` — the backend's event-stream wire format, paced |
 | `runs.ts` | the trace a run leaves: agent/model/tool events, tokens, cost from the price list, the Critic's verdict |
@@ -20,6 +20,10 @@
   Everything else was serialised by the real backend at seed time.
 - **No route ever calls the network.** `realFetch` (the browser's own fetch,
   saved at install) is used only for `/demo-data/*.json` on the same origin.
+- **Settings are read live, as the backend's knobs are.** A number knob is
+  `setting()`, a `toggle` knob `switchedOn()` (only *Follow-up reminders* so
+  far, since v2); `PUT /api/settings/config` coerces by `kind` the way
+  `runtime_config._coerce` does, so `"True"` and `true` both switch it on.
 - **Errors look like the backend's**: `{"detail": "…"}` with the status the
   real endpoint would send (404 unknown id, 409 not in trash, 400 bad input).
 

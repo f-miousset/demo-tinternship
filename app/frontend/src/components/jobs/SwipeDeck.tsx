@@ -1,5 +1,6 @@
 import { useCallback, useEffect } from "react";
 
+import { WithHint } from "../ui";
 import { JobCard } from "./JobCard";
 import { useSwipe, type SwipeDirection } from "../../lib/useSwipe";
 import type { Job } from "../../lib/types";
@@ -44,7 +45,7 @@ const VERDICTS: Record<
     hint: "Undecided — back of the deck",
     glyph: "↓",
     tone: "text-ink-500 dark:text-ink-400",
-    stamp: "border-ink-400 text-ink-500",
+    stamp: "border-ink-400 text-ink-500 dark:text-ink-400",
     key: "ArrowDown",
   },
 };
@@ -155,26 +156,39 @@ export function SwipeDeck({
       </div>
 
       {/* The action bar. Glass, because it floats over the card.
-          Not on a phone: there the gesture *is* the interface, and four buttons
+          Not shown on a phone: there the gesture *is* the interface, and four buttons
           under the card were spending the bottom fifth of a 375px screen
           restating what the drag already does — with the stamp naming each
           verdict as the card moves. It stays from `sm` up, where there is room
           for it and where a mouse makes a four-way drag the clumsier path. */}
-      <div className="glass squircle hidden items-center gap-2 rounded-sheet p-2 sm:flex">
+      {/* …but never *gone* on a phone (2026-12-16, AUDIT A-010): below `sm`
+          the bar is visually hidden rather than `display: none`, so VoiceOver,
+          TalkBack, Switch Control and a keyboard still reach the four verdicts
+          — a drag is a path gesture, and WCAG 2.5.1 / 2.5.7 want a single-tap
+          alternative to it. It shows itself while focus is inside it, so a
+          keyboard user sees what they are on; a finger never lands on it. */}
+      <div className="glass squircle flex items-center gap-2 rounded-sheet p-2 max-sm:sr-only max-sm:focus-within:not-sr-only">
         {ORDER.map((direction) => {
           const verdict = VERDICTS[direction];
           return (
-            <button
+            // The shortcut as a hover/focus hint and `aria-keyshortcuts`
+            // rather than a `title` (A-011); the name is the hint itself.
+            <WithHint
               key={direction}
+              hint={`${verdict.hint} (${verdict.key.replace("Arrow", "")} arrow)`}
+              describe={false}
+            >
+            <button
               type="button"
               onClick={() => commit(direction)}
               disabled={busy}
-              title={`${verdict.hint} (${verdict.key.replace("Arrow", "")} arrow)`}
+              aria-keyshortcuts={verdict.key}
               aria-label={verdict.hint}
               className={`squircle flex h-14 w-14 items-center justify-center rounded-control bg-white/70 text-2xl leading-none shadow-sm transition active:scale-95 disabled:opacity-40 dark:bg-ink-900/70 ${verdict.tone}`}
             >
               {verdict.glyph}
             </button>
+            </WithHint>
           );
         })}
       </div>
@@ -182,7 +196,7 @@ export function SwipeDeck({
       {/* Only where it says something the screen does not. On a phone the
           buttons are the affordance and the card invites the drag; the arrow
           keys are the part nobody discovers, and there are none to press. */}
-      <p className="hidden text-xs text-ink-400 sm:block">
+      <p className="hidden text-xs text-ink-500 dark:text-ink-400 sm:block">
         Drag the card, use the buttons, or press the arrow keys.
       </p>
     </div>

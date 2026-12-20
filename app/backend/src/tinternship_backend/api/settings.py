@@ -38,6 +38,7 @@ class ConfigUpdate(BaseModel):
     model_grounded: str | None = None
     audit_pass_threshold: float | None = None
     audit_max_revisions: int | None = None
+    follow_ups_enabled: bool | None = None
     follow_up_after_days: int | None = None
     posting_half_life_days: float | None = None
 

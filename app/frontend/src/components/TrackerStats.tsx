@@ -1,7 +1,7 @@
 import { useState } from "react";
 
 import { STATUS_COLOR } from "../lib/statusColors";
-import { INTERVIEW_STATUSES } from "../lib/statuses";
+import { INTERVIEW_STATUSES, OFFER_STATUSES } from "../lib/statuses";
 import type { Application, ApplicationStatus } from "../lib/types";
 import { Card } from "./ui";
 
@@ -9,8 +9,9 @@ function percent(part: number, whole: number): number {
   return whole > 0 ? Math.round((part / whole) * 100) : 0;
 }
 
-/** The statuses that mean a company answered: any interview round, an offer, a no. */
-const ANSWERS: ApplicationStatus[] = [...INTERVIEW_STATUSES, "offer", "rejected"];
+/** The statuses that mean a company answered: any interview round, an offer
+ *  (taken or declined), a no. */
+const ANSWERS: ApplicationStatus[] = [...INTERVIEW_STATUSES, ...OFFER_STATUSES, "rejected"];
 
 /**
  * How a sent application ended up: the three answers, then `ghosted` — the
@@ -44,7 +45,7 @@ function StackedBar({ title, segments }: { title: string; segments: Segment[] })
 
   return (
     <div>
-      <p className="mb-2 text-xs uppercase tracking-wide text-ink-500">{title}</p>
+      <p className="mb-2 text-xs uppercase tracking-wide text-ink-500 dark:text-ink-400">{title}</p>
       <div
         role="img"
         aria-label={`${title} — ${segments
@@ -55,7 +56,6 @@ function StackedBar({ title, segments }: { title: string; segments: Segment[] })
         {drawn.map((s) => (
           <div
             key={s.key}
-            title={`${s.label}: ${s.count} (${percent(s.count, total)}%)`}
             {...hover(s.key)}
             style={{ flexGrow: s.count }}
             className={`min-w-1.5 basis-0 transition-opacity ${STATUS_COLOR[s.key].fill} ${dim(s.key)}`}
@@ -72,7 +72,7 @@ function StackedBar({ title, segments }: { title: string; segments: Segment[] })
             <span aria-hidden="true" className={`h-2 w-2 rounded-full ${STATUS_COLOR[s.key].fill}`} />
             {s.label}
             <span className="font-semibold text-ink-900 dark:text-ink-50">{s.count}</span>
-            <span className="text-ink-500">{percent(s.count, total)}%</span>
+            <span className="text-ink-500 dark:text-ink-400">{percent(s.count, total)}%</span>
           </li>
         ))}
       </ul>
@@ -103,7 +103,7 @@ function Bars({ rows, of }: { rows: { label: string; value: number; note: string
           </div>
           <span className="text-right tabular-nums">
             <span className="font-semibold text-ink-900 dark:text-ink-50">{row.value}</span>
-            {row.note && <span className="ml-1.5 text-ink-500">{row.note}</span>}
+            {row.note && <span className="ml-1.5 text-ink-500 dark:text-ink-400">{row.note}</span>}
           </span>
         </div>
       ))}
@@ -118,7 +118,7 @@ function Bars({ rows, of }: { rows: { label: string; value: number; note: string
  * per status, in the board's column order), *how is it going* (a three-step
  * funnel: tracked → sent → got a response, where a rejection counts as a
  * response) and *how did it end* (a second stacked bar: the four interview
- * rounds, offer, rejected and ghosted as shares of the lot, shown once there
+ * rounds, offer, offer declined, rejected and ghosted as shares of the lot, shown once there
  * is one).
  * One card, not three, so a phone still reaches the board after one short
  * block.
@@ -160,6 +160,7 @@ export function TrackerStats({
   // Offer and rejected always keep their legend entry — a 0% offer rate is the
   // number you most want to see — while an interview round or ghosted joins
   // once one exists: four empty rounds would bury the two that matter.
+  // Offer declined joins the same way.
   const outcomes = counts.filter(
     (c) => OUTCOMES.includes(c.key) && (c.key === "offer" || c.key === "rejected" || c.count > 0),
   );

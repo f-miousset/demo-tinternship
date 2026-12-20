@@ -122,8 +122,8 @@ function storage(): Storage | null {
  * with it. The symptom would be the app quietly stopping following the device
  * after some minutes — the kind of bug that never reproduces while you watch.
  *
- * `null` where the browser will not answer: jsdom has no `matchMedia`, and
- * neither does a very old WebView.
+ * `null` where the browser will not answer: a very old WebView has no
+ * `matchMedia` (nor did jsdom before 31.1; the tests stub it either way).
  */
 const darkMedia: MediaQueryList | null = (() => {
   if (typeof window === "undefined" || typeof window.matchMedia !== "function") return null;

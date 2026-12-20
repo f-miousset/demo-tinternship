@@ -7,7 +7,7 @@
 #
 # `make lint` and `make test` check the source; this checks the *artifact*. They
 # are not the same claim, and the gap between them is where a whole class of
-# dependency bump lives: a Renovate PR on `node:24-alpine`, `nginx:1.31-alpine`,
+# dependency bump lives: a Renovate PR on `node:26-alpine`, `nginx:1.31-alpine`,
 # `python:3.14-slim-bookworm` or the uv base image changes nothing pytest or tsc
 # can see, and `docker compose up -d --build` is what publishes it. Two things
 # in particular cannot be covered anywhere else:

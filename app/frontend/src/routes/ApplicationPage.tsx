@@ -1,5 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useAutoGrow } from "../lib/useAutoGrow";
 import { Link, useParams, useSearchParams } from "react-router-dom";
 
 import {
@@ -12,6 +13,7 @@ import {
   Modal,
   SectionTitle,
   Spinner,
+  WithHint,
   inputClass,
 } from "../components/ui";
 import { InlineMarkdown, Markdown } from "../components/Markdown";
@@ -404,7 +406,7 @@ export function ApplicationPage() {
       {job && (
         <Card>
           <details open>
-            <summary className="cursor-pointer list-none text-xs font-semibold uppercase tracking-wide text-ink-500">
+            <summary className="cursor-pointer list-none text-xs font-semibold uppercase tracking-wide text-ink-500 dark:text-ink-400">
               The posting
             </summary>
             <div className="mt-3">
@@ -547,7 +549,7 @@ function PersonaliseDialog({
           placeholder="e.g. I met Claire Dupont, their data lead, at the Forum INSA in March — she suggested I mention the ingest pipeline work."
           className={`${inputClass} min-h-32 resize-y`}
         />
-        <p className="text-xs text-ink-500">
+        <p className="text-xs text-ink-500 dark:text-ink-400">
           It goes to the agents as something they may rely on but not embellish — a conversation
           stays a conversation, never a referral. It is kept with the application, so regenerating
           later starts from what you wrote here.
@@ -754,11 +756,10 @@ function LanguagePicker({
       className="flex items-center gap-1 rounded-lg border border-ink-200 p-0.5 dark:border-ink-700"
     >
       {LANGUAGES.map((option) => (
+        <WithHint key={option.key} hint={option.hint}>
         <button
-          key={option.key}
           role="radio"
           aria-checked={value === option.key}
-          title={option.hint}
           disabled={disabled}
           onClick={() => onChange(option.key)}
           className={`min-h-10 rounded-md px-3 text-sm font-medium transition disabled:opacity-50 sm:min-h-0 sm:px-2.5 sm:py-1.5 ${
@@ -769,6 +770,7 @@ function LanguagePicker({
         >
           {option.label}
         </button>
+        </WithHint>
       ))}
     </div>
   );
@@ -865,7 +867,7 @@ function StatusBar({
   return (
     <Card className="space-y-3">
       <div className="flex flex-wrap items-center gap-2">
-        <span className="text-sm text-ink-500">Status</span>
+        <span className="text-sm text-ink-500 dark:text-ink-400">Status</span>
         {statuses.map((status) => (
           <button
             key={status}
@@ -882,13 +884,16 @@ function StatusBar({
         {/* The pin lives beside the status because it is the other thing you
             can say about where this application sits — one moves it across the
             board, the other moves it to the top of wherever it landed. */}
-        <button
-          onClick={() => update.mutate({ pinned: !application.pinned })}
-          title={
+        <WithHint
+          hint={
             application.pinned
               ? "Pinned — first in its Tracker column. Click to unpin."
               : "Pin it to the top of its Tracker column"
           }
+        >
+        <button
+          type="button"
+          onClick={() => update.mutate({ pinned: !application.pinned })}
           aria-pressed={application.pinned}
           className={`ml-auto min-h-9 rounded-full px-3 text-xs font-medium transition sm:min-h-0 sm:px-2.5 sm:py-1 ${
             application.pinned
@@ -898,6 +903,7 @@ function StatusBar({
         >
           {application.pinned ? "★ pinned" : "☆ pin"}
         </button>
+        </WithHint>
       </div>
       <div className="flex flex-col gap-2 sm:flex-row">
         <input
@@ -975,25 +981,10 @@ function NotesCard({ application }: { application: Application }) {
   const [draft, setDraft] = useState(application.notes ?? "");
   const textarea = useRef<HTMLTextAreaElement>(null);
 
-  // Auto-resize the field to its content instead of scrolling inside a fixed box.
-  // CSS field-sizing provides native auto-sizing where supported, while the
-  // layout effect ensures consistent sizing across all engines (including
-  // mobile Safari) and recomputes on input or window resize.
-  useLayoutEffect(() => {
-    const field = textarea.current;
-    if (!field) return;
-
-    const resize = () => {
-      field.style.height = "auto";
-      if (!field.scrollHeight) return;
-      const border = field.offsetHeight - field.clientHeight;
-      field.style.height = `${field.scrollHeight + border}px`;
-    };
-
-    resize();
-    window.addEventListener("resize", resize);
-    return () => window.removeEventListener("resize", resize);
-  }, [draft]);
+  // Grow the field to its content instead of scrolling inside a fixed box:
+  // `[field-sizing:content]` on the textarea, the hook only where that is
+  // missing (A-001).
+  useAutoGrow(textarea, [draft]);
 
   const save = useMutation({
     mutationFn: (notes: string) => api.patch(`/api/applications/${application.id}`, { notes }),
@@ -1038,7 +1029,7 @@ function NotesCard({ application }: { application: Application }) {
           <span className="text-xs text-amber-600 dark:text-amber-400">unsaved</span>
         )}
         {!dirty && stored && !save.isPending && (
-          <span className="text-xs text-ink-500">saved</span>
+          <span className="text-xs text-ink-500 dark:text-ink-400">saved</span>
         )}
       </div>
       <ErrorNote error={save.error} />
@@ -1310,7 +1301,7 @@ function InterviewPrepView({ content }: { content: Record<string, any> }) {
     <div className="space-y-4">
       {prep.pitch && (
         <Card>
-          <h4 className="mb-2 text-xs font-semibold uppercase tracking-wide text-ink-500">
+          <h4 className="mb-2 text-xs font-semibold uppercase tracking-wide text-ink-500 dark:text-ink-400">
             “Tell me about yourself”
           </h4>
           <Markdown className="text-sm">{prep.pitch}</Markdown>
@@ -1319,13 +1310,13 @@ function InterviewPrepView({ content }: { content: Record<string, any> }) {
 
       {(prep.company_brief || (prep.recent_developments ?? []).length > 0) && (
         <Card>
-          <h4 className="mb-2 text-xs font-semibold uppercase tracking-wide text-ink-500">
+          <h4 className="mb-2 text-xs font-semibold uppercase tracking-wide text-ink-500 dark:text-ink-400">
             The employer
           </h4>
           {prep.company_brief && <Markdown className="text-sm">{prep.company_brief}</Markdown>}
           {(prep.recent_developments ?? []).length > 0 && (
             <>
-              <h4 className="mb-1 mt-3 text-xs font-semibold uppercase tracking-wide text-ink-500">
+              <h4 className="mb-1 mt-3 text-xs font-semibold uppercase tracking-wide text-ink-500 dark:text-ink-400">
                 Recent
               </h4>
               <BulletList items={prep.recent_developments} />
@@ -1333,7 +1324,7 @@ function InterviewPrepView({ content }: { content: Record<string, any> }) {
           )}
           {prep.role_brief && (
             <>
-              <h4 className="mb-1 mt-3 text-xs font-semibold uppercase tracking-wide text-ink-500">
+              <h4 className="mb-1 mt-3 text-xs font-semibold uppercase tracking-wide text-ink-500 dark:text-ink-400">
                 The role
               </h4>
               <Markdown className="text-sm">{prep.role_brief}</Markdown>
@@ -1353,7 +1344,7 @@ function InterviewPrepView({ content }: { content: Record<string, any> }) {
         )}
         {(prep.technical_topics ?? []).length > 0 && (
           <Card>
-            <h4 className="mb-2 text-xs font-semibold uppercase tracking-wide text-ink-500">
+            <h4 className="mb-2 text-xs font-semibold uppercase tracking-wide text-ink-500 dark:text-ink-400">
               Revise before you go
             </h4>
             <BulletList items={prep.technical_topics} />
@@ -1378,7 +1369,7 @@ function InterviewPrepView({ content }: { content: Record<string, any> }) {
                 <InlineMarkdown>{gap.honest_answer}</InlineMarkdown>
               </p>
               {gap.preparation && (
-                <p className="mt-1 text-xs text-ink-500">
+                <p className="mt-1 text-xs text-ink-500 dark:text-ink-400">
                   Before the interview: <InlineMarkdown>{gap.preparation}</InlineMarkdown>
                 </p>
               )}
@@ -1389,7 +1380,7 @@ function InterviewPrepView({ content }: { content: Record<string, any> }) {
 
       {questions.length > 0 && (
         <Card className="space-y-3">
-          <h4 className="text-xs font-semibold uppercase tracking-wide text-ink-500">
+          <h4 className="text-xs font-semibold uppercase tracking-wide text-ink-500 dark:text-ink-400">
             Likely questions
           </h4>
           {questions.map((item, index) => (
@@ -1401,7 +1392,7 @@ function InterviewPrepView({ content }: { content: Record<string, any> }) {
                 {item.asked_by && <Badge>{item.asked_by}</Badge>}
               </div>
               {item.why_asked && (
-                <p className="mt-0.5 text-xs text-ink-500">
+                <p className="mt-0.5 text-xs text-ink-500 dark:text-ink-400">
                   They are testing: <InlineMarkdown>{item.why_asked}</InlineMarkdown>
                 </p>
               )}
@@ -1424,7 +1415,7 @@ function InterviewPrepView({ content }: { content: Record<string, any> }) {
         ].map(([label, items]) =>
           (items as string[])?.length ? (
             <Card key={label as string}>
-              <h4 className="mb-2 text-xs font-semibold uppercase tracking-wide text-ink-500">
+              <h4 className="mb-2 text-xs font-semibold uppercase tracking-wide text-ink-500 dark:text-ink-400">
                 {label as string}
               </h4>
               <BulletList items={items as string[]} />
@@ -1434,7 +1425,7 @@ function InterviewPrepView({ content }: { content: Record<string, any> }) {
       </div>
 
       <Card>
-        <h4 className="mb-2 text-xs font-semibold uppercase tracking-wide text-ink-500">
+        <h4 className="mb-2 text-xs font-semibold uppercase tracking-wide text-ink-500 dark:text-ink-400">
           Where this came from
         </h4>
         {sources.length === 0 ? (
@@ -1594,7 +1585,7 @@ function ContactRow({
               className={`text-xs ${
                 person.opening_line.length > 300
                   ? "text-amber-600 dark:text-amber-400"
-                  : "text-ink-500"
+                  : "text-ink-500 dark:text-ink-400"
               }`}
             >
               {person.opening_line.length} characters — LinkedIn allows 300 in a connection note.
@@ -1687,11 +1678,11 @@ function ContactsView({
 
       <Card className="space-y-3">
         <div className="flex flex-wrap items-baseline justify-between gap-2">
-          <h4 className="text-xs font-semibold uppercase tracking-wide text-ink-500">
+          <h4 className="text-xs font-semibold uppercase tracking-wide text-ink-500 dark:text-ink-400">
             Worth writing to
           </h4>
           {checked && (
-            <p className="text-xs text-ink-500">
+            <p className="text-xs text-ink-500 dark:text-ink-400">
               {checked.profiles_verified} profile(s) opened and confirmed · {checked.searches}{" "}
               searches built
             </p>
@@ -1719,10 +1710,10 @@ function ContactsView({
       {(angles.length > 0 || company.url) && (
         <Card className="space-y-3">
           <div>
-            <h4 className="text-xs font-semibold uppercase tracking-wide text-ink-500">
+            <h4 className="text-xs font-semibold uppercase tracking-wide text-ink-500 dark:text-ink-400">
               Searches to run
             </h4>
-            <p className="mt-1 text-xs text-ink-500">
+            <p className="mt-1 text-xs text-ink-500 dark:text-ink-400">
               Built here from the employer's name, your schools and this posting — so they open
               real results in your own LinkedIn session. Nothing on this list can be a dead link.
             </p>
@@ -1760,7 +1751,7 @@ function ContactsView({
 
       {approach.length > 0 && (
         <Card>
-          <h4 className="mb-2 text-xs font-semibold uppercase tracking-wide text-ink-500">
+          <h4 className="mb-2 text-xs font-semibold uppercase tracking-wide text-ink-500 dark:text-ink-400">
             How to approach them
           </h4>
           <BulletList items={approach} />
@@ -1769,7 +1760,7 @@ function ContactsView({
 
       {plan.notes && (
         <Card>
-          <h4 className="mb-2 text-xs font-semibold uppercase tracking-wide text-ink-500">
+          <h4 className="mb-2 text-xs font-semibold uppercase tracking-wide text-ink-500 dark:text-ink-400">
             What it could not find
           </h4>
           <Markdown className="text-sm">{plan.notes}</Markdown>
@@ -1778,7 +1769,7 @@ function ContactsView({
 
       {dropped.length > 0 && (
         <Card>
-          <h4 className="mb-2 text-xs font-semibold uppercase tracking-wide text-ink-500">
+          <h4 className="mb-2 text-xs font-semibold uppercase tracking-wide text-ink-500 dark:text-ink-400">
             Left off this list
           </h4>
           {/* Said out loud rather than swallowed: a list that silently shrank
@@ -1789,7 +1780,7 @@ function ContactsView({
             {dropped.map((entry, index) => (
               <li key={index}>
                 <span className="font-medium">{entry.name}</span>
-                {entry.role && <span className="text-ink-500"> · {entry.role}</span>} — {entry.reason}
+                {entry.role && <span className="text-ink-500 dark:text-ink-400"> · {entry.role}</span>} — {entry.reason}
               </li>
             ))}
           </ul>
@@ -1798,7 +1789,7 @@ function ContactsView({
 
       {sources.length > 0 && (
         <Card>
-          <h4 className="mb-2 text-xs font-semibold uppercase tracking-wide text-ink-500">
+          <h4 className="mb-2 text-xs font-semibold uppercase tracking-wide text-ink-500 dark:text-ink-400">
             Pages this was read off
           </h4>
           <ul className="space-y-1.5 text-sm">
@@ -1834,7 +1825,7 @@ function ResumeInsights({ content }: { content: Record<string, any> }) {
   return (
     <div className="grid gap-4 md:grid-cols-2">
       <Card>
-        <h4 className="mb-2 text-xs font-semibold uppercase tracking-wide text-ink-500">
+        <h4 className="mb-2 text-xs font-semibold uppercase tracking-wide text-ink-500 dark:text-ink-400">
           Keyword coverage
         </h4>
         <div className="flex flex-wrap gap-1">
@@ -1851,7 +1842,7 @@ function ResumeInsights({ content }: { content: Record<string, any> }) {
         </div>
         {gaps.length > 0 && (
           <>
-            <h4 className="mb-1 mt-4 text-xs font-semibold uppercase tracking-wide text-ink-500">
+            <h4 className="mb-1 mt-4 text-xs font-semibold uppercase tracking-wide text-ink-500 dark:text-ink-400">
               Honest gaps
             </h4>
             <BulletList items={gaps} />
@@ -1859,7 +1850,7 @@ function ResumeInsights({ content }: { content: Record<string, any> }) {
         )}
       </Card>
       <Card>
-        <h4 className="mb-2 text-xs font-semibold uppercase tracking-wide text-ink-500">
+        <h4 className="mb-2 text-xs font-semibold uppercase tracking-wide text-ink-500 dark:text-ink-400">
           What was changed vs your master profile
         </h4>
         <BulletList items={changes} />

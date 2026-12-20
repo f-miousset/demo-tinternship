@@ -79,7 +79,7 @@ describe("the shell", () => {
     stubApi({ "/api/config": INCOMPLETE });
     renderApp("/jobs");
 
-    expect(await screen.findByRole("heading", { name: "Account" })).toBeTruthy();
+    expect(await screen.findByRole("heading", { name: "Account", level: 2 })).toBeTruthy();
     expect(screen.getByText(/Your account setup is not finished/)).toBeTruthy();
     expect(screen.queryByRole("heading", { name: "Job postings" })).toBeNull();
   });
@@ -94,7 +94,7 @@ describe("the shell", () => {
       renderApp(path);
 
       expect(await screen.findAllByRole("heading", { name: heading })).not.toHaveLength(0);
-      expect(screen.queryByRole("heading", { name: "Account" })).toBeNull();
+      expect(screen.queryByRole("heading", { name: "Account", level: 2 })).toBeNull();
     },
   );
 
@@ -137,7 +137,7 @@ describe("the shell", () => {
     // rather than duplicating as a class of its own.
     stubApi();
     renderApp("/account");
-    await screen.findByRole("heading", { name: "Account" });
+    await screen.findByRole("heading", { name: "Account", level: 2 });
 
     for (const name of ["Account", "Settings"]) {
       const link = screen.getByRole("link", { name });
@@ -171,7 +171,7 @@ describe("the shell", () => {
     stubApi();
     renderApp("/settings");
 
-    const label = (await screen.findByRole("radio", { name: /light/i })).closest("label");
+    const label = (await screen.findByRole("radio", { name: /^light$/i })).closest("label");
     expect(label?.querySelector("svg")?.getAttribute("stroke")).toBe("currentColor");
   });
 
@@ -282,7 +282,7 @@ describe("the shell", () => {
     fireEvent.pointerUp(row, { pointerId: 1, clientX: 180 });
 
     expect(lens().hasAttribute("data-lifted")).toBe(false);
-    expect(await screen.findByRole("heading", { name: "Tracker" })).toBeTruthy();
+    expect(await screen.findByRole("heading", { name: "Tracker", level: 2 })).toBeTruthy();
   });
 
   it("lifts the pill in place on a press, so a tap to the other tab slides on release", async () => {
@@ -304,7 +304,7 @@ describe("the shell", () => {
     fireEvent.pointerUp(row, { pointerId: 1, clientX: 183 });
     expect(lens().hasAttribute("data-lifted")).toBe(false);
     expect(lens().style.getPropertyValue("--lens-pos")).toBe("1");
-    expect(await screen.findByRole("heading", { name: "Tracker" })).toBeTruthy();
+    expect(await screen.findByRole("heading", { name: "Tracker", level: 2 })).toBeTruthy();
   });
 
   it("swallows the click a tap leaves behind, and leaves a keyboard's alone", async () => {
@@ -320,7 +320,7 @@ describe("the shell", () => {
 
     fireEvent.pointerDown(row, { button: 0, pointerId: 1, clientX: 180 });
     fireEvent.pointerUp(row, { pointerId: 1, clientX: 180 });
-    await screen.findByRole("heading", { name: "Tracker" });
+    await screen.findByRole("heading", { name: "Tracker", level: 2 });
 
     const pointerClick = new MouseEvent("click", { bubbles: true, cancelable: true, detail: 1 });
     link(dock, "/jobs").dispatchEvent(pointerClick);

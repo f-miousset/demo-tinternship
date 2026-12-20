@@ -843,7 +843,14 @@ const ROUTES: [string, RegExp, Handler][] = [
     for (const field of state.settings.fields) {
       const value = request.body?.[field.key];
       if (value === undefined || value === null || value === "") continue;
-      field.value = field.kind === "number" ? Number(value) : String(value);
+      // `services/runtime_config.py::_coerce`: a toggle arrives as a boolean,
+      // or as the "True"/"on" text a stored row reads back as.
+      field.value =
+        field.kind === "number"
+          ? Number(value)
+          : field.kind === "toggle"
+            ? value === true || ["true", "1", "on", "yes"].includes(String(value).trim().toLowerCase())
+            : String(value);
       field.overridden = field.value !== field.default;
     }
     save();

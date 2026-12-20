@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 
+import { WithHint } from "../ui";
 import { AddLinkForm } from "./AddLinkForm";
 import { AddTextForm } from "./AddTextForm";
 import { SearchChat, type ChatTurn } from "./SearchChat";
@@ -126,8 +127,8 @@ export function AddPostingBox({
         {MODES.map((item) => {
           const active = item.key === mode;
           return (
+            <WithHint key={item.key} hint={item.title}>
             <button
-              key={item.key}
               type="button"
               role="tab"
               aria-selected={active}
@@ -136,7 +137,6 @@ export function AddPostingBox({
               // "Link Paste a link" — since the breakpoint is CSS and the
               // accessibility tree is not.
               aria-label={item.longLabel}
-              title={item.title}
               onClick={() => onMode(item.key)}
               // 44px on a phone, where this is a sheet a thumb operates, and
               // back to 36px on a laptop — the same pair `Button` uses, so the
@@ -162,6 +162,7 @@ export function AddPostingBox({
               <span className="sm:hidden">{item.label}</span>
               <span className="hidden sm:inline">{item.longLabel}</span>
             </button>
+            </WithHint>
           );
         })}
       </div>

@@ -13,6 +13,7 @@ from ..agents.runtime import execute, user_message
 from ..db.engine import session_scope
 from ..db.models import (
     INTERVIEW_STATUSES,
+    OFFER_STATUSES,
     Application,
     ApplicationEvent,
     ApplicationStatus,
@@ -22,7 +23,7 @@ from ..db.models import (
 logger = logging.getLogger(__name__)
 
 # Statuses that mean the application actually went somewhere.
-_POSITIVE = {*INTERVIEW_STATUSES, ApplicationStatus.OFFER}
+_POSITIVE = {*INTERVIEW_STATUSES, *OFFER_STATUSES}
 _NEGATIVE = {ApplicationStatus.REJECTED, ApplicationStatus.GHOSTED}
 
 

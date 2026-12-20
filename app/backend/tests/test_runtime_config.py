@@ -46,6 +46,8 @@ def _off_default(knob: Knob, current: Any) -> Any:
         # Any Gemini id is legal for all three model knobs; a local one would be
         # refused on the grounded field.
         return "gemini-2.5-pro" if current != "gemini-2.5-pro" else "gemini-2.5-flash"
+    if knob.kind == "toggle":
+        return not current
     # The declared bounds are themselves valid values, and one of the two ends
     # is always somewhere the knob is not.
     return knob.minimum if current != knob.minimum else knob.maximum
@@ -106,6 +108,7 @@ def test_untouched_keys_keep_their_value():
         {"audit_pass_threshold": "not a number"},
         {"model_primary": "   "},
         {"model_primary": "x" * 200},
+        {"follow_ups_enabled": "maybe"},
         {"nonsense": "value"},
     ],
 )
@@ -121,6 +124,15 @@ def test_bad_values_leave_the_running_settings_alone():
         runtime_config.save({"audit_pass_threshold": 42})
 
     assert get_settings().audit_pass_threshold == before
+
+
+def test_a_toggle_reads_back_from_its_stored_row():
+    """Rows are text, so `False` is stored as "False" — which `bool()` calls true."""
+    runtime_config.save({"follow_ups_enabled": False})
+
+    assert runtime_config.stored() == {"follow_ups_enabled": False}
+    runtime_config.apply()
+    assert get_settings().follow_ups_enabled is False
 
 
 def test_apply_survives_a_row_that_no_longer_validates():
@@ -146,6 +158,7 @@ def test_state_describes_every_knob():
         "model_grounded",
         "audit_pass_threshold",
         "audit_max_revisions",
+        "follow_ups_enabled",
         "follow_up_after_days",
         "posting_half_life_days",
     ]

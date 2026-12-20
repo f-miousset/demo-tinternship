@@ -61,4 +61,4 @@ smoke: ## Build the image and prove it serves (needs docker only)
 	./ci/smoke.sh
 
 sync: ## Refresh app/ from the private repo: make sync SOURCE=<path> REF=<tag>
-	./scripts/sync-from-tinternship.sh $(SOURCE) $(or $(REF),v1)
+	./scripts/sync-from-tinternship.sh $(SOURCE) $(REF)

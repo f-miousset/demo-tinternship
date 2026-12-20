@@ -117,6 +117,25 @@ describe("the Tracker's search field", () => {
     ).toBeTruthy();
   });
 
+  it("counts a declined offer as a response, beside the offers", async () => {
+    stubApi({
+      "/api/applications": views([
+        ...BOARD,
+        application(4, job(4, "Research Intern", "Helio"), { status: "offer_declined" }),
+      ]),
+    });
+    renderApp("/tracker?status=offer_declined");
+    expect(await screen.findByText("Helio")).toBeTruthy();
+
+    // The company said yes; you said no. Still an answer.
+    expect(screen.getByRole("img", { name: "Got a response: 2, 67% of sent" })).toBeTruthy();
+    expect(
+      screen.getByRole("img", {
+        name: "Outcomes — HR pre-call: 1 (50%), Offer: 0 (0%), Offer declined: 1 (50%), Rejected: 0 (0%)",
+      }),
+    ).toBeTruthy();
+  });
+
   it("matches the city and the note, not only the title and the company", async () => {
     stubApi({
       "/api/applications": views([

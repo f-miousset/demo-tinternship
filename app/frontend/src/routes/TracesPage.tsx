@@ -41,7 +41,7 @@ export function TracesPage() {
             ["Est. cost", `$${stats.total_cost_usd.toFixed(3)}`],
           ].map(([label, value]) => (
             <Card key={label as string}>
-              <p className="text-xs uppercase tracking-wide text-ink-500">{label as string}</p>
+              <p className="text-xs uppercase tracking-wide text-ink-500 dark:text-ink-400">{label as string}</p>
               <p className="mt-1 text-xl font-semibold tabular-nums">{value as string}</p>
             </Card>
           ))}
@@ -54,7 +54,7 @@ export function TracesPage() {
           <div className="space-y-2">
             {stats.audit_by_kind.map((entry) => (
               <div key={entry.subject_kind} className="flex items-center gap-2 text-sm sm:gap-3">
-                <span className="w-24 shrink-0 truncate text-xs text-ink-500 sm:w-32 sm:text-sm">
+                <span className="w-24 shrink-0 truncate text-xs text-ink-500 dark:text-ink-400 sm:w-32 sm:text-sm">
                   {entry.subject_kind.replace("_", " ")}
                 </span>
                 <div className="h-2 flex-1 overflow-hidden rounded-full bg-ink-200 dark:bg-ink-800">
@@ -70,7 +70,7 @@ export function TracesPage() {
                   />
                 </div>
                 <span className="w-9 text-right tabular-nums">{entry.mean_overall.toFixed(1)}</span>
-                <span className="w-10 text-right text-xs text-ink-400 sm:w-16">n={entry.count}</span>
+                <span className="w-10 text-right text-xs text-ink-500 dark:text-ink-400 sm:w-16">n={entry.count}</span>
               </div>
             ))}
           </div>
@@ -101,21 +101,21 @@ export function TracesPage() {
                   {run.status}
                 </Badge>
                 <span className="shrink-0 font-medium">{run.kind}</span>
-                <span className="min-w-0 flex-1 truncate text-ink-500">{run.label}</span>
+                <span className="min-w-0 flex-1 truncate text-ink-500 dark:text-ink-400">{run.label}</span>
               </span>
-              <span className="text-xs tabular-nums text-ink-400">
+              <span className="text-xs tabular-nums text-ink-500 dark:text-ink-400">
                 {run.event_count ?? 0} events
               </span>
-              <span className="text-xs tabular-nums text-ink-400">
+              <span className="text-xs tabular-nums text-ink-500 dark:text-ink-400">
                 {run.total_tokens.toLocaleString()} tok
               </span>
-              <span className="text-xs tabular-nums text-ink-400">
+              <span className="text-xs tabular-nums text-ink-500 dark:text-ink-400">
                 ${run.cost_usd.toFixed(4)}
               </span>
-              <span className="text-xs tabular-nums text-ink-400">
+              <span className="text-xs tabular-nums text-ink-500 dark:text-ink-400">
                 {run.duration_ms ? `${(run.duration_ms / 1000).toFixed(1)}s` : "—"}
               </span>
-              <span className="text-xs text-ink-400">
+              <span className="text-xs text-ink-500 dark:text-ink-400">
                 {new Date(run.started_at).toLocaleString()}
               </span>
             </Link>
@@ -139,7 +139,7 @@ export function TracesPage() {
                   {audit.verdict}
                 </Badge>
                 <span className="font-medium">{audit.subject_kind.replace("_", " ")}</span>
-                <span className="text-xs text-ink-400">{audit.rubric}</span>
+                <span className="text-xs text-ink-500 dark:text-ink-400">{audit.rubric}</span>
                 {audit.blocking ? (
                   <Badge tone="info" title="A failing score here blocks the artifact until it is revised">
                     gated
@@ -147,7 +147,7 @@ export function TracesPage() {
                 ) : (
                   <Badge title="Scored and logged, but never blocks">advisory</Badge>
                 )}
-                <span className="w-full min-w-0 truncate text-xs text-ink-500 sm:w-auto sm:flex-1">
+                <span className="w-full min-w-0 truncate text-xs text-ink-500 dark:text-ink-400 sm:w-auto sm:flex-1">
                   {audit.scores?.reasoning}
                 </span>
                 {audit.run_id && (

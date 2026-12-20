@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 
 import { GLASS, type ThemeChoice, useTheme } from "../lib/theme";
-import { CORNER_BUTTON, NAV_GRADIENT, navStroke } from "./ui";
+import { CORNER_BUTTON, NAV_GRADIENT, navStroke, useHint } from "./ui";
 
 /**
  * The appearance controls: the theme, in its two shapes, and the glass.
@@ -73,13 +73,18 @@ function ThemeIcon({
   choice,
   className,
   stroke = "currentColor",
+  resolved,
 }: {
   choice: ThemeChoice;
   className: string;
   stroke?: string;
+  /** Pass it to give `System` its badge: a small sun or moon for what it
+   *  resolves to right now (recipe § 4.1b, since 2026-12-14). Without it, on a
+   *  light phone, System and Light look identical. */
+  resolved?: "light" | "dark";
 }) {
   const option = THEME_OPTIONS.find((candidate) => candidate.value === choice) ?? THEME_OPTIONS[0];
-  return (
+  const glyph = (
     <svg
       viewBox="0 0 24 24"
       aria-hidden="true"
@@ -92,6 +97,18 @@ function ThemeIcon({
     >
       {option.icon}
     </svg>
+  );
+  if (choice !== "system" || !resolved) return glyph;
+  const badge = THEME_OPTIONS.find((candidate) => candidate.value === resolved) ?? THEME_OPTIONS[1];
+  return (
+    <span aria-hidden="true" className="relative inline-flex shrink-0">
+      {glyph}
+      <span className="absolute -right-1.5 -bottom-1 flex h-3 w-3 items-center justify-center rounded-full bg-ink-900 text-white dark:bg-white dark:text-ink-900">
+        <svg viewBox="0 0 24 24" className="h-[9px] w-[9px]" fill="none" stroke="currentColor" strokeWidth="3.5" strokeLinecap="round" strokeLinejoin="round">
+          {badge.icon}
+        </svg>
+      </span>
+    </span>
   );
 }
 
@@ -116,7 +133,7 @@ function ThemeIcon({
  * here would say this control navigates somewhere.
  */
 export function ThemeSwitch() {
-  const { choice, setChoice } = useTheme();
+  const { choice, theme, setChoice } = useTheme();
 
   return (
     <div
@@ -125,8 +142,11 @@ export function ThemeSwitch() {
       aria-label="Theme"
     >
       {THEME_OPTIONS.map((option) => (
-        <label key={option.value} title={option.hint} className="cursor-pointer">
+        // The hint describes the radio itself (a `title` on the label until
+        // 2026-12-16 — unreachable by keyboard and touch, AUDIT A-011).
+        <label key={option.value} className="cursor-pointer">
           <input
+            aria-describedby={`theme-hint-${option.value}`}
             type="radio"
             name="theme"
             value={option.value}
@@ -137,8 +157,12 @@ export function ThemeSwitch() {
           <span
             className="flex min-h-11 items-center justify-center gap-1.5 rounded-lg px-3 text-sm font-semibold tracking-tight text-ink-600 transition peer-focus-visible:ring-2 peer-focus-visible:ring-accent-500 peer-checked:bg-white peer-checked:text-ink-900 peer-checked:shadow-sm sm:min-h-9 dark:text-ink-400 dark:peer-checked:bg-ink-700 dark:peer-checked:text-ink-50"
           >
-            <ThemeIcon choice={option.value} className="h-4 w-4 shrink-0" />
+            <ThemeIcon choice={option.value} className="h-4 w-4 shrink-0" resolved={theme} />
             {option.label}
+            {option.value === "system" && <span className="sr-only">, currently {theme}</span>}
+          </span>
+          <span id={`theme-hint-${option.value}`} hidden>
+            {option.hint}
           </span>
         </label>
       ))}
@@ -180,7 +204,7 @@ export function GlassSlider() {
   const transparency = asPercent(glass);
 
   return (
-    <label className="flex items-center gap-3" title="How much of the page shows through the header, the tab bar and the sheets">
+    <label className="flex items-center gap-3">
       <span className="w-28 shrink-0 text-xs text-ink-500 dark:text-ink-400">
         Transparency{" "}
         <span className="font-semibold tabular-nums text-ink-700 dark:text-ink-200">
@@ -243,11 +267,13 @@ export function ThemeButton() {
       ? `Theme: System, following your device (${theme}). Switch to ${next.label}.`
       : `Theme: ${current.label}. Switch to ${next.label}.`;
 
+  const hint = useHint(label, { describe: false });
   return (
+    <>
     <button
       type="button"
       onClick={() => setChoice(next.value)}
-      title={label}
+      {...hint.props}
       aria-label={label}
       className={CORNER_BUTTON}
     >
@@ -255,7 +281,10 @@ export function ThemeButton() {
         choice={current.value}
         className="h-5 w-5"
         stroke={navStroke(NAV_GRADIENT.flame)}
+        resolved={theme}
       />
     </button>
+    {hint.node}
+    </>
   );
 }

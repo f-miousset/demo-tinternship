@@ -41,7 +41,7 @@ export function AuditPanel({
         <div className="space-y-1.5">
           {criteria.map((criterion) => (
             <div key={criterion.criterion} className="flex items-center gap-2 text-sm sm:gap-3">
-              <span className="w-24 shrink-0 truncate text-xs text-ink-500 sm:w-40 sm:text-sm">
+              <span className="w-24 shrink-0 truncate text-xs text-ink-500 dark:text-ink-400 sm:w-40 sm:text-sm">
                 {criterion.criterion}
               </span>
               <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-ink-200 dark:bg-ink-800">

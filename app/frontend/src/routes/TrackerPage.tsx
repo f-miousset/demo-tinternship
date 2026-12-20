@@ -67,8 +67,8 @@ function ApplicationCard({ application }: { application: Application }) {
         <span className="text-sm font-medium">
           {application.pinned && (
             <span
-              aria-label="pinned"
-              title="Pinned — first in this column"
+              role="img"
+              aria-label="Pinned, first in this column"
               className="mr-1 text-accent-600 dark:text-accent-400"
             >
               ★
@@ -80,7 +80,7 @@ function ApplicationCard({ application }: { application: Application }) {
           <ScoreBadge score={application.job.fit_score} />
         ) : null}
       </div>
-      <p className="mt-0.5 text-xs text-ink-500">{application.job?.company}</p>
+      <p className="mt-0.5 text-xs text-ink-500 dark:text-ink-400">{application.job?.company}</p>
       {application.job?.deadline && (
         <p className="mt-1 text-xs text-amber-600">
           deadline {application.job.deadline}
@@ -105,8 +105,9 @@ function ApplicationCard({ application }: { application: Application }) {
       {application.notes?.trim() && (
         <p
           className="mt-2 border-l-2 border-ink-200 pl-2 text-xs italic text-ink-500 dark:border-ink-700 dark:text-ink-400"
-          title="Your notes on this application"
         >
+          {/* Said, not hovered (a `title` until 2026-12-16, A-011). */}
+          <span className="sr-only">Your note: </span>
           {firstLine(application.notes)}
         </p>
       )}
@@ -277,7 +278,8 @@ export function TrackerPage() {
       if (event.altKey || event.metaKey || event.ctrlKey || event.shiftKey) return;
       const target = event.target as HTMLElement | null;
       if (target && /^(INPUT|TEXTAREA|SELECT)$/.test(target.tagName)) return;
-      if (document.querySelector('[aria-modal="true"]')) return;
+      // A sheet is open (a native modal <dialog> since 2026-12-13): the arrows are its.
+      if (document.querySelector("dialog[open]")) return;
       event.preventDefault();
       step(event.key === "ArrowLeft" ? -1 : 1);
     }
@@ -332,12 +334,15 @@ export function TrackerPage() {
           this is content you read and type into, not a control floating over
           it. */}
       {applications.length > 0 && (
-        <div>
+        // The search landmark (Modern Web Guidance `html`; A-007). As a role
+        // rather than the `<search>` element: jsdom does not know the element,
+        // React logs it as unknown, and the suite fails on any console.error.
+        <div role="search" aria-label="Applications">
           <div className="relative">
             <svg
               viewBox="0 0 24 24"
               aria-hidden="true"
-              className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-400"
+              className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-500 dark:text-ink-400"
               fill="none"
               stroke="currentColor"
               strokeWidth="1.8"
@@ -369,11 +374,11 @@ export function TrackerPage() {
               </Button>
             )}
           </div>
-          {searching && (
-            <p className="mt-1.5 text-xs text-ink-500 dark:text-ink-400">
-              {matches.length} of {applications.length} shown
-            </p>
-          )}
+          {/* Always in the tree, so the count is announced as it changes —
+              a live region that mounts with its text says nothing. */}
+          <p role="status" className="mt-1.5 text-xs text-ink-500 empty:hidden dark:text-ink-400">
+            {searching ? `${matches.length} of ${applications.length} shown` : ""}
+          </p>
         </div>
       )}
 
@@ -447,7 +452,7 @@ export function TrackerPage() {
                 onClick={() => step(-1)}
                 disabled={index <= 0}
                 aria-label="Previous status"
-                title="Previous status (←)"
+                aria-keyshortcuts="ArrowLeft"
                 className={STEP_BUTTON}
               >
                 <svg viewBox="0 0 24 24" aria-hidden="true" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
@@ -497,7 +502,7 @@ export function TrackerPage() {
                 onClick={() => step(1)}
                 disabled={index >= columns.length - 1}
                 aria-label="Next status"
-                title="Next status (→)"
+                aria-keyshortcuts="ArrowRight"
                 className={STEP_BUTTON}
               >
                 <svg viewBox="0 0 24 24" aria-hidden="true" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">

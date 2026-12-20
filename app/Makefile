@@ -5,7 +5,8 @@ BACKEND := backend
 FRONTEND := frontend
 
 .PHONY: help install install-backend install-frontend dev backend frontend test test-backend \
-	test-frontend eval lint lint-backend lint-frontend typecheck typecheck-frontend lint-shell smoke clean reset-db
+	test-frontend eval lint lint-backend lint-frontend typecheck typecheck-frontend lint-shell smoke clean reset-db \
+	demo-status demo-backport
 
 help: ## Show this help
 	@grep -hE '^[a-zA-Z_-]+:.*?## ' $(MAKEFILE_LIST) \
@@ -106,6 +107,15 @@ smoke: ## Build both images and prove they serve (slow; needs docker)
 	docker build -f deploy/Dockerfile.web -t tinternship-web:smoke .; \
 	./scripts/smoke.sh api tinternship-api:smoke; \
 	./scripts/smoke.sh web tinternship-web:smoke
+
+# The public demo publishes the `demo` branch, which takes only the commits
+# labelled security: / migration: (and Renovate's [SECURITY] PRs) between feature
+# releases. → documentation/development.md#the-demo-branch--security-fixes-and-migrations-between-releases
+demo-status: ## List what a demo patch release would forward and hold (changes nothing)
+	./scripts/demo-backport.sh --dry-run
+
+demo-backport: ## Forward security fixes + migrations to the demo branch and tag a patch release
+	./scripts/demo-backport.sh
 
 reset-db: ## Delete the local SQLite database (destructive)
 	rm -f data/tinternship.db data/tinternship.db-* data/traces.db data/traces.db-*

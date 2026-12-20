@@ -36,10 +36,15 @@ FROM python:3.14-slim-bookworm
 
 # Fonts for Chromium, which renders pages during link verification. Everything
 # a headless browser needs beyond these comes from `playwright install
-# --with-deps` below.
+# --with-deps` below — except libatomic1. Playwright 1.65's bundled Node driver
+# links against libatomic.so.1, and `--with-deps` runs that driver to find out
+# what to install, so it dies before it can install anything ("error while
+# loading shared libraries: libatomic.so.1", exit 127). Found 2026-11-17 on the
+# lock-file-maintenance PR #82 (playwright 1.64.1 → 1.65.2); harmless on 1.64.
 RUN apt-get update && apt-get install --no-install-recommends -y \
       fonts-liberation \
       fonts-dejavu-core \
+      libatomic1 \
     && rm -rf /var/lib/apt/lists/*
 
 COPY --from=build /app/backend/.venv /app/backend/.venv

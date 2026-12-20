@@ -1,3 +1,5 @@
+import { SERVICE_WORKER_URL } from "./trustedTypes";
+
 /**
  * Install the offline shell (see `public/sw.js`).
  *
@@ -19,7 +21,7 @@ export function registerServiceWorker() {
   // After load: registering competes with the first paint for bandwidth
   // otherwise, and on a phone that is the part you can feel.
   window.addEventListener("load", () => {
-    void navigator.serviceWorker.register("/sw.js").catch(() => {
+    void navigator.serviceWorker.register(SERVICE_WORKER_URL).catch(() => {
       // An origin without HTTPS, or a browser with workers switched off. The app
       // works without one — it just does not survive a tunnel.
     });

@@ -44,7 +44,7 @@ function Bullets({
         ))}
       </ul>
       {items.length > shown.length && (
-        <p className="mt-0.5 text-xs text-ink-400">+{items.length - shown.length} more in details</p>
+        <p className="mt-0.5 text-xs text-ink-500 dark:text-ink-400">+{items.length - shown.length} more in details</p>
       )}
     </div>
   );

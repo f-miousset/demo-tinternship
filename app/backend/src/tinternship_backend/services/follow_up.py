@@ -30,7 +30,7 @@ Tracker writes when you mark a follow-up as sent — so:
   nudge is due `follow_up_after_days` later;
 * any note at all resets it too, which is correct: "recruiter says decisions in
   March" means the application is not being ignored, it is waiting;
-* moving it to `rejected`, `offer` or `withdrawn` takes it out of
+* moving it to `rejected`, `offer`, `offer_declined` or `withdrawn` takes it out of
   `WAITING_STATUSES` entirely and it stops being raised.
 
 The Tracker's trash is the one thing that silences an application without
@@ -72,7 +72,7 @@ from .languages import normalise_language
 logger = logging.getLogger(__name__)
 
 # Statuses where the employer owes the answer. `saved` and `preparing` have not
-# been sent yet, and the four terminal ones are over — chasing either is noise,
+# been sent yet, and the five terminal ones are over — chasing either is noise,
 # and a nudge that fires when nothing is owed is how a notification gets muted.
 WAITING_STATUSES: tuple[str, ...] = (
     ApplicationStatus.APPLIED,
@@ -111,6 +111,16 @@ NO_CONTACT_NOTE = "Follow-up not sent: nobody found to send it to."
 # with the first page load, short enough that restarting the container is a
 # usable way to say "check now".
 FIRST_SWEEP_SECONDS = 90.0
+
+
+def enabled() -> bool:
+    """Whether the app raises silent applications on its own. Read live — a knob.
+
+    Off empties `pending()` — so the badge, the panel and the system alert all
+    have nothing to show — and stops the sweep spending model calls. Silence is
+    still measured, because the application page's button does not depend on it.
+    """
+    return bool(get_settings().follow_ups_enabled)
 
 
 def after_days() -> int:
@@ -191,6 +201,8 @@ class Silence:
             "waiting": self.waiting,
             "sendable": self.sendable,
             "due": self.due,
+            # So the application page does not promise a nudge that is switched off.
+            "reminders": enabled(),
         }
 
 
@@ -315,8 +327,11 @@ def silent_applications(threshold: int | None = None) -> list[Silent]:
 def pending() -> dict[str, Any]:
     """What the Tracker renders, and what the header badge counts."""
     threshold = after_days()
+    if not enabled():
+        return {"after_days": threshold, "enabled": False, "follow_ups": []}
     return {
         "after_days": threshold,
+        "enabled": True,
         "follow_ups": [item.as_dict() for item in silent_applications(threshold)],
     }
 
@@ -441,8 +456,9 @@ async def sweep() -> dict[str, int]:
     tracker where everything has either answered or been chased already.
     """
     settings = get_settings()
-    if not settings.google_api_key:
-        # Every run would fail identically and fill the trace log with it.
+    if not settings.google_api_key or not enabled():
+        # No key: every run would fail identically and fill the trace log with
+        # it. Reminders off: nobody is going to be shown the draft.
         return {"due": 0, "drafted": 0, "failed": 0}
 
     # Local import: `flows` imports this module for `draft_context`, so the two

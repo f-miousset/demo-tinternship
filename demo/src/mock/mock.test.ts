@@ -193,3 +193,25 @@ describe("the runs, replayed", () => {
     expect(after.some((application: any) => application.id === 1)).toBe(true);
   });
 });
+
+describe("settings that change what the app shows", () => {
+  it("empties the follow-up panel when reminders are switched off, and says so on the application", async () => {
+    const before = await (await call("GET", "/api/applications/follow-ups")).json();
+    expect(before.enabled).toBe(true);
+    expect(before.follow_ups.length).toBeGreaterThan(0);
+    const id = before.follow_ups[0].application_id;
+
+    const saved = await (await call("PUT", "/api/settings/config", { follow_ups_enabled: false })).json();
+    const field = saved.fields.find((item: any) => item.key === "follow_ups_enabled");
+    expect(field).toMatchObject({ value: false, overridden: true });
+
+    const after = await (await call("GET", "/api/applications/follow-ups")).json();
+    expect(after).toMatchObject({ enabled: false, follow_ups: [] });
+    const detail = await (await call("GET", `/api/applications/${id}`)).json();
+    expect(detail.silence).toMatchObject({ due: true, reminders: false });
+
+    // The text a stored row reads back as switches it back on, as the backend's coercion does.
+    await call("PUT", "/api/settings/config", { follow_ups_enabled: "True" });
+    expect((await (await call("GET", "/api/applications/follow-ups")).json()).enabled).toBe(true);
+  });
+});

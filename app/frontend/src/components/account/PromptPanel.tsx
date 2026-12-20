@@ -1,5 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { useAutoGrow } from "../../lib/useAutoGrow";
 
 import {
   Badge,
@@ -66,16 +67,9 @@ function PromptEditor({ prompt, history }: { prompt: AgentPrompt; history: Agent
   // Grow the field to its content instead of scrolling inside a fixed box.
   // These prompts are read far more often than they are edited, and a window
   // onto a third of one — with its own scrollbar, inside a page that already
-  // scrolls — hid most of what the agents are actually being told.
-  useLayoutEffect(() => {
-    const field = textarea.current;
-    if (!field) return;
-    field.style.height = "auto";
-    // `scrollHeight` is content plus padding, and the box is border-box, so the
-    // border has to be added back or the last line loses two pixels to it.
-    const border = field.offsetHeight - field.clientHeight;
-    field.style.height = `${field.scrollHeight + border}px`;
-  }, [content, showJson]);
+  // scrolls — hid most of what the agents are actually being told. The CSS
+  // `[field-sizing:content]` does it; the hook is the fallback (A-001).
+  useAutoGrow(textarea, [content, showJson]);
 
   const save = useMutation({
     mutationFn: () =>
@@ -119,7 +113,14 @@ function PromptEditor({ prompt, history }: { prompt: AgentPrompt; history: Agent
         />
         <ErrorNote error={save.error} />
         {showJson ? (
-          <pre className="overflow-x-auto rounded-lg bg-ink-100 p-3 text-xs dark:bg-ink-950">
+          // Focusable and named: it scrolls sideways, and Safari gives a
+          // keyboard no other way in (A-007).
+          <pre
+            tabIndex={0}
+            role="region"
+            aria-label="Structured prompt (JSON)"
+            className="overflow-x-auto rounded-lg bg-ink-100 p-3 text-xs dark:bg-ink-950"
+          >
             {JSON.stringify(prompt.structured, null, 2)}
           </pre>
         ) : (
@@ -130,7 +131,7 @@ function PromptEditor({ prompt, history }: { prompt: AgentPrompt; history: Agent
             spellCheck={false}
             // `resize-none` and no height: the effect above owns the height, and
             // a drag handle would fight it on the next keystroke.
-            className="w-full resize-none overflow-hidden rounded-lg border border-ink-200 bg-white p-3 font-mono text-xs leading-relaxed outline-none focus:border-accent-500 dark:border-ink-700 dark:bg-ink-950"
+            className="w-full resize-none overflow-hidden [field-sizing:content] rounded-lg border border-ink-200 bg-white p-3 font-mono text-xs leading-relaxed outline-hidden focus:border-accent-500 dark:border-ink-700 dark:bg-ink-950"
           />
         )}
       </Card>
@@ -163,7 +164,7 @@ function PromptEditor({ prompt, history }: { prompt: AgentPrompt; history: Agent
               <p className="mt-0.5 text-xs text-ink-500 dark:text-ink-400">
                 {new Date(version.created_at).toLocaleString()}
               </p>
-              {version.note && <p className="mt-1 text-xs text-ink-500">{version.note}</p>}
+              {version.note && <p className="mt-1 text-xs text-ink-500 dark:text-ink-400">{version.note}</p>}
               {!version.is_active && (
                 <Button
                   variant="ghost"

@@ -48,6 +48,11 @@ class Settings(BaseSettings):
     audit_max_revisions: int = 2
 
     # --- Follow-ups -------------------------------------------------------
+    # Whether the app chases silent applications on its own: the Tracker badge,
+    # the panel, the system notification and the background sweep that drafts
+    # the email. Off leaves the application page's "Write the email" button
+    # working — it is the nudge being switched off, not the feature.
+    follow_ups_enabled: bool = True
     # Days of silence on an application that is waiting on the employer before
     # the Tracker raises it and the chase email is drafted. Two weeks is the
     # convention recruiters themselves quote; it is a runtime knob because the

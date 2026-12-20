@@ -30,7 +30,7 @@ nginx (Dockerfile) — static files; every POST/PUT/PATCH/DELETE → 404/405
 
 | path | what it is | who writes it |
 |---|---|---|
-| `app/` | a sanitised copy of the real app at tag `v1` — backend (the agents, prompts, rubrics), frontend, Dockerfiles | `scripts/sync-from-tinternship.sh`, never by hand |
+| `app/` | a sanitised copy of a release tag of the real app — `snapshot.json` says which — backend (the agents, prompts, rubrics), frontend, Dockerfiles | `scripts/sync-from-tinternship.sh`, never by hand |
 | `demo/` | the mock API, the demo notice and auto-fill, the static files the build serves | by hand, except `demo/static/` (the seed builder) |
 | `seed/world.py` + `scripts/build_seed.py` | the fictional world, and the script that runs it through the real backend to produce `demo/static/` | by hand / `make seed` |
 | `selfhost/`, `docs/` | how to run the real app with your own key; the GitHub Pages guide | by hand |

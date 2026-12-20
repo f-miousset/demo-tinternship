@@ -5,8 +5,8 @@ and fills in the candidate's own CV and cover letter for each one. The demo at
 <https://demo-tinternship.fmiousset.com> is the real app's frontend over a mock
 API in the visitor's browser: **no model is ever called**, every agent answer is
 pre-written, and every visitor's data stays in their own browser. `app/` holds
-the real app's code (a sanitised snapshot of the private repository at tag
-`v1`), published for auditing and for self-hosting with one API key.
+the real app's code (a sanitised snapshot of a release tag of the private
+repository — `v2` and its security patches since 2026-12-20), published for auditing and for self-hosting with one API key.
 
 This file is an **index** — the facts live in [`documentation/`](documentation/).
 Open the one file the task needs.
@@ -33,7 +33,7 @@ are trusted.
 | [mock-api.md](documentation/mock-api.md) | touching `demo/src/mock/`: routes, state, serialisers, ids |
 | [canned-ai.md](documentation/canned-ai.md) | changing what an agent run returns, the auto-fill, or the demo notice |
 | [seed-data.md](documentation/seed-data.md) | editing `seed/world.py` or `scripts/build_seed.py`; dates; determinism |
-| [syncing-from-v2.md](documentation/syncing-from-v2.md) | bringing `app/` and the demo up to date with the private repo |
+| [syncing.md](documentation/syncing.md) | bringing `app/` and the demo up to date with the private repo — a feature release or a security patch |
 | [self-hosting.md](documentation/self-hosting.md) | `selfhost/`, the GitHub Pages guide in `docs/` |
 | [deployment.md](documentation/deployment.md) | the image, nginx, the CSP, the public route |
 | [verification.md](documentation/verification.md) | the gate, CI, the privacy check, Renovate |
@@ -56,7 +56,7 @@ are trusted.
    → [verification.md](documentation/verification.md)
 3. **`app/` is a copy, never edited here.** It changes only through
    `make sync` from a tag of the private repo, and Renovate ignores it.
-   → [syncing-from-v2.md](documentation/syncing-from-v2.md)
+   → [syncing.md](documentation/syncing.md)
 4. **`demo/static/` is generated.** Edit `seed/world.py` or the builder, run
    `make seed`, commit the output; CI's `make seed-check` rebuilds and compares.
 5. **The app's frontend stays unmodified.** The demo hooks in through `fetch`

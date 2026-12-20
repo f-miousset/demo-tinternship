@@ -294,8 +294,12 @@ body {
     color-mix(in srgb, var(--glass-tint) var(--glass-mix), transparent),
     transparent 60%
   );
+  /* Unprefixed only, here and in every other `backdrop-filter` / `mask-image`
+     in this file: Lightning CSS (inside Tailwind) adds the `-webkit-` form for
+     Safari. Writing the pair by hand made it keep the prefixed one alone, and
+     every pane computed `backdrop-filter: none` in Chromium until 2026-12-14.
+     `scripts/check-built-css.mjs` fails the build if that happens again. */
   backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
-  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
   border: 1px solid color-mix(in srgb, var(--glass-border) var(--glass-mix), transparent);
   box-shadow:
     inset 0 1px 0 0 color-mix(in srgb, var(--glass-specular) var(--glass-mix), transparent),
@@ -327,7 +331,6 @@ body {
       transparent 60%
     );
     backdrop-filter: blur(calc(var(--glass-blur) * 1.5)) saturate(var(--glass-saturate));
-    -webkit-backdrop-filter: blur(calc(var(--glass-blur) * 1.5)) saturate(var(--glass-saturate));
     border: 1px solid color-mix(in srgb, var(--glass-border-light) var(--glass-mix), transparent);
     border-radius: var(--radius-sheet);
     box-shadow: 0 8px 40px color-mix(in srgb, var(--glass-float-drop) var(--glass-mix), transparent);
@@ -346,7 +349,6 @@ body {
     pointer-events: none;
     background: linear-gradient(180deg, var(--glass-highlight) 0%, transparent 40%);
     mask-image: linear-gradient(180deg, black 0%, transparent 50%);
-    -webkit-mask-image: linear-gradient(180deg, black 0%, transparent 50%);
     opacity: calc(0.3 * var(--glass-strength));
   }
 
@@ -375,7 +377,6 @@ body {
 :root[data-glass="clear"] .glass,
 :root[data-glass="clear"] .glass-heavy {
   backdrop-filter: none;
-  -webkit-backdrop-filter: none;
 }
 
 /* Real lensing needs `backdrop-filter: url(#filter)` with an feDisplacementMap.
@@ -410,7 +411,6 @@ body {
     background-color: var(--glass-solid);
     background-image: none;
     backdrop-filter: none;
-    -webkit-backdrop-filter: none;
   }
 
   .glass-heavy::before {
@@ -424,7 +424,6 @@ body {
     background-color: var(--glass-solid);
     background-image: none;
     backdrop-filter: none;
-    -webkit-backdrop-filter: none;
     border-color: var(--color-ink-500);
   }
 
@@ -918,5 +917,151 @@ label,
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
+  }
+}
+
+/* ── Modal: a native <dialog> (since 2026-12-13) ──
+   `Modal` in components/ui.tsx opens it with showModal(). This unlayered class
+   undoes the UA's dialog placement — centred, 1em padding, 3px border, Canvas
+   colours, max sizes of 100% − 2em — and ONLY what the element's own utilities
+   do not set (w-full, max-h-[85vh], sm:max-w-lg, the radii): unlayered rules
+   beat utilities. `position: fixed` is restated because `:where(.glass-heavy)`
+   style positioning is author-origin and would beat the UA's. The two
+   `overscroll-behavior` rules replace the old `body.style.overflow` lock
+   (Modern Web Guidance `prevent-page-scroll-under-modal-dialog`; the lock also
+   broke the header's `position: sticky`). → documentation/AUDIT.md A-005 */
+.sheet-dialog {
+  position: fixed;
+  inset: auto 0 0 0; /* glued to three edges below sm */
+  margin: 0;
+  padding: 0; /* the border is .glass's own 1px hairline */
+  color: inherit;
+  overscroll-behavior: contain;
+}
+@media (max-width: 639px) {
+  .sheet-dialog {
+    max-width: none; /* the UA's 100% − 2em; above sm, sm:max-w-lg sets it */
+  }
+}
+/* The scrim the hand-rolled overlay had (ink-950 at 40 % and a small blur),
+   kept as it was; `overflow: hidden` makes the backdrop a scroll container so
+   its overscroll-behavior applies and a scroll over it does not move the page. */
+.sheet-dialog::backdrop {
+  background: color-mix(in srgb, var(--color-ink-950) 40%, transparent);
+  backdrop-filter: blur(4px);
+  overflow: hidden;
+  overscroll-behavior: contain;
+}
+@media (min-width: 640px) {
+  .sheet-dialog {
+    inset: 0;
+    margin: auto; /* centred card */
+    height: fit-content;
+    max-width: min(32rem, calc(100% - 2rem)); /* sm:max-w-lg, plus the old sm:p-4 gutter */
+  }
+}
+
+/* ── Placeholders at text contrast (2026-12-16, AUDIT A-008) ──
+   Tailwind's preflight draws them at half the current colour, about 2.4:1 —
+   and several fields here carry their example only there. ink-500 is 4.97:1
+   on the page in light, ink-400 6.7:1 in dark. Unlayered, so it beats the
+   preflight's `@layer base` rule; no `placeholder:` utility is used anywhere. */
+::placeholder {
+  color: var(--color-ink-500);
+  opacity: 1;
+}
+[data-theme="dark"] ::placeholder {
+  color: var(--color-ink-400);
+}
+
+/* ── Forced colours: Windows High Contrast and the like (2026-12-16, AUDIT A-009) ──
+   The browser repaints every colour with a small system palette and drops
+   backgrounds and shadows, which is all this app used to say "selected": the
+   header's raised segment, the tab bar's sliding lens, the corner buttons'
+   halo, a checked radio pill. Each gets an outline in `Highlight`, which the
+   palette keeps; the glass panes get a `CanvasText` hairline so a floating bar
+   is not a borderless smear over the page. Focus needs nothing here: fields use
+   `outline-hidden` (a transparent outline the mode paints) and everything else
+   keeps the browser's own ring. Modern Web Guidance `color` (Forced Colors
+   Mode), `accessibility` § 5. */
+@media (forced-colors: active) {
+  .glass,
+  .glass-heavy {
+    border: 1px solid CanvasText;
+  }
+  .nav-selected,
+  [aria-current="page"],
+  [aria-pressed="true"],
+  [aria-selected="true"],
+  [aria-checked="true"],
+  input:checked + * {
+    outline: 2px solid Highlight;
+    outline-offset: 2px;
+  }
+  input.peer:focus-visible + * {
+    outline: 2px solid CanvasText;
+    outline-offset: 2px;
+  }
+  /* The lens is a decorative copy of the selection; the outline above is the
+     selection now, and a second solid box sliding under it is noise. */
+  .tabbar-lens {
+    display: none;
+  }
+  /* Gradient text and icons are a `background-clip: text` / `url(#…)` paint
+     the mode would wipe to nothing; plain text colour instead. */
+  .brand-text,
+  .track-text {
+    background: none;
+    color: CanvasText;
+  }
+}
+
+/* ── Hints and toggletips (2026-12-16, AUDIT A-011) ──
+   The popovers `useHint` and `Toggletip` in components/ui.tsx open — the
+   replacement for every `title=` tooltip. Content layer, not glass: a few words
+   to read, so opaque and inverted, the one surface that is ink on a light page.
+   Placement under the trigger only where anchor positioning exists; without
+   it the UA's own popover placement (centred) is kept, which is why `inset`
+   and `margin` are reset inside the `@supports` and nowhere else (Modern Web
+   Guidance `tooltip`, *Progressive enhancement with @supports*). */
+.tip {
+  max-width: min(20rem, calc(100vw - 2rem));
+  padding: 0.5rem 0.625rem;
+  border: 0;
+  border-radius: 0.625rem;
+  background: var(--color-ink-900);
+  color: var(--color-ink-50);
+  font-size: 0.75rem;
+  font-weight: 400;
+  line-height: 1.45;
+  text-align: start;
+  text-transform: none;
+  letter-spacing: normal;
+  box-shadow: 0 6px 24px rgb(11 9 14 / 0.25);
+}
+[data-theme="dark"] .tip {
+  background: var(--color-ink-100);
+  color: var(--color-ink-900);
+}
+@supports (position-area: block-end) {
+  .tip {
+    inset: auto;
+    /* The inline margin is the gap a tip keeps from a screen edge: the
+       overflow test that picks a fallback counts the margin box. */
+    margin: 0.375rem 0.5rem 0;
+    /* Centred under the trigger at its natural width, sliding inward when
+       that would cross a screen edge (the corner buttons sit on one), and
+       above only when there is no room below. */
+    width: max-content;
+    position-area: block-end;
+    position-try-fallbacks:
+      block-end span-inline-end,
+      block-end span-inline-start,
+      flip-block;
+  }
+}
+@media (forced-colors: active) {
+  .tip {
+    border: 1px solid CanvasText;
   }
 }

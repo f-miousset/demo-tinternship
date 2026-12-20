@@ -186,17 +186,29 @@ export function ProfileSection() {
             saveLinks.mutate(Object.fromEntries(form) as Record<string, string>);
           }}
         >
-          {[
-            ["full_name", "Full name"],
-            ["email", "Email"],
-            ["phone", "Phone"],
-            ["location", "Location"],
-            ["linkedin_url", "LinkedIn URL"],
-            ["github_url", "GitHub URL"],
-            ["portfolio_url", "Portfolio URL"],
-          ].map(([name, label]) => (
+          {/* `autoComplete` names each field's purpose (WCAG 1.3.5; A-007) and
+              `inputMode` picks the phone keyboard. Deliberately not
+              `type="email"` / `type="url"`: those validate, and a stored
+              "linkedin.com/in/…" without a scheme would then block Save. */}
+          {(
+            [
+              ["full_name", "Full name", "name", "text"],
+              ["email", "Email", "email", "email"],
+              ["phone", "Phone", "tel", "tel"],
+              ["location", "Location", "address-level2", "text"],
+              ["linkedin_url", "LinkedIn URL", "url", "url"],
+              ["github_url", "GitHub URL", "url", "url"],
+              ["portfolio_url", "Portfolio URL", "url", "url"],
+            ] as const
+          ).map(([name, label, autoComplete, inputMode]) => (
             <Field key={name} label={label}>
-              <input name={name} defaultValue={profile[name] ?? ""} className={inputClass} />
+              <input
+                name={name}
+                autoComplete={autoComplete}
+                inputMode={inputMode}
+                defaultValue={profile[name] ?? ""}
+                className={inputClass}
+              />
             </Field>
           ))}
           <div className="flex items-end">
@@ -288,7 +300,7 @@ function BaseDocumentCard({
           <p className="truncate text-sm font-medium" title={stored?.label}>
             {stored?.label}
           </p>
-          <p className="text-xs text-ink-400">
+          <p className="text-xs text-ink-500 dark:text-ink-400">
             Added {new Date(stored!.created_at).toLocaleDateString()} ·{" "}
             {stored!.placeholders} blank{stored!.placeholders === 1 ? "" : "s"} to fill
             {document.kind === "resume" &&
@@ -300,7 +312,7 @@ function BaseDocumentCard({
               className={
                 stored!.crowded
                   ? "text-xs text-amber-700 dark:text-amber-400"
-                  : "text-xs text-ink-400"
+                  : "text-xs text-ink-500 dark:text-ink-400"
               }
             >
               {stored!.page}
@@ -348,13 +360,13 @@ function BaseDocumentCard({
           the same two paragraphs. Same disclosure as ApplicationPage's
           posting. */}
       <details className="group mt-2">
-        <summary className="flex min-h-11 cursor-pointer list-none items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-ink-500 sm:min-h-0">
+        <summary className="flex min-h-11 cursor-pointer list-none items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-ink-500 dark:text-ink-400 sm:min-h-0">
           <span className="transition-transform group-open:rotate-90" aria-hidden="true">
             ›
           </span>
           What to leave blank
         </summary>
-        <p className="mb-1 break-words text-xs text-ink-400">
+        <p className="mb-1 break-words text-xs text-ink-500 dark:text-ink-400">
           Word <code>.docx</code> only — the blanks are filled in place, so the file has to be
           editable. {BLANKS_HINT[document.kind]} Nothing outside the brackets is ever touched, and
           the result always stays on one page.
@@ -491,7 +503,7 @@ function ListCard({
           <Button type="submit" disabled={!ready || add.isPending}>
             {add.isPending ? "Saving…" : `Add ${noun}`}
           </Button>
-          <span className="text-xs text-ink-400">
+          <span className="text-xs text-ink-500 dark:text-ink-400">
             Both languages. If it is the same word in both, write it twice.
           </span>
         </div>
@@ -643,7 +655,7 @@ function SupportingUpload({
       <Button variant="secondary" onClick={() => fileInput.current?.click()} disabled={busy}>
         {busy ? "Reading…" : "Add a document"}
       </Button>
-      <p className="mt-2 text-xs text-ink-400">
+      <p className="mt-2 text-xs text-ink-500 dark:text-ink-400">
         A PDF or Word file, your LinkedIn profile saved as PDF, or the full LinkedIn data-export ZIP
         (the richest import — Settings → Data Privacy → Get a copy of your data).
       </p>
@@ -683,7 +695,7 @@ function SourceRow({
           {source.label}
         </span>
         <Badge tone={source.status === "parsed" ? "good" : "bad"}>{source.status}</Badge>
-        <span className="text-xs text-ink-400">
+        <span className="text-xs text-ink-500 dark:text-ink-400">
           {new Date(source.created_at).toLocaleString()}
         </span>
         {source.can_preview && (

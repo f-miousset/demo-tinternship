@@ -57,7 +57,7 @@ describe("the appearance switch", () => {
 
   it("takes an override, and keeps it across a reload", async () => {
     renderApp("/settings");
-    fireEvent.click(await screen.findByRole("radio", { name: /dark/i }));
+    fireEvent.click(await screen.findByRole("radio", { name: /^dark$/i }));
 
     await waitFor(() => expect(stamped()).toBe("dark"));
     // Stored, so the boot script in index.html can stamp it before the first
@@ -67,7 +67,7 @@ describe("the appearance switch", () => {
 
   it("ignores the device while an override is in force", async () => {
     renderApp("/settings");
-    fireEvent.click(await screen.findByRole("radio", { name: /light/i }));
+    fireEvent.click(await screen.findByRole("radio", { name: /^light$/i }));
     await waitFor(() => expect(stamped()).toBe("light"));
 
     // Sunset. The whole point of an override is that this does nothing.
@@ -112,7 +112,7 @@ describe("the appearance switch", () => {
     // store. A `useState` in either would let them disagree, and the page that
     // shows you all three positions is the worst place to be wrong.
     const radio = (name: RegExp) => screen.getByRole("radio", { name }) as HTMLInputElement;
-    await waitFor(() => expect(radio(/light/i).checked).toBe(true));
+    await waitFor(() => expect(radio(/^light$/i).checked).toBe(true));
     expect(radio(/system/i).checked).toBe(false);
   });
 
@@ -186,7 +186,7 @@ describe("the appearance switch", () => {
     document.head.append(meta);
     try {
       renderApp("/settings");
-      fireEvent.click(await screen.findByRole("radio", { name: /dark/i }));
+      fireEvent.click(await screen.findByRole("radio", { name: /^dark$/i }));
       // `--page-bg`, which is also the colour the page itself paints. A chrome
       // band in the other theme's colour is the most visible thing an installed
       // PWA can get wrong.

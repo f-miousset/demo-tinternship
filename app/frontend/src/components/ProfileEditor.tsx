@@ -76,7 +76,7 @@ function StringList({
   return (
     <div className="space-y-1.5">
       <div className="flex items-center justify-between">
-        <span className="text-xs font-medium text-ink-500">{label}</span>
+        <span className="text-xs font-medium text-ink-500 dark:text-ink-400">{label}</span>
         <button
           type="button"
           onClick={() => onChange([...list, ""])}
@@ -102,14 +102,14 @@ function StringList({
           <button
             type="button"
             onClick={() => onChange(list.filter((_, i) => i !== index))}
-            className={`${ICON_BUTTON} text-ink-400 hover:text-red-600`}
-            title="Remove"
+            className={`${ICON_BUTTON} text-ink-500 dark:text-ink-400 hover:text-red-600`}
+            aria-label="Remove"
           >
             ✕
           </button>
         </div>
       ))}
-      {list.length === 0 && <p className="text-xs text-ink-400">None yet.</p>}
+      {list.length === 0 && <p className="text-xs text-ink-500 dark:text-ink-400">None yet.</p>}
     </div>
   );
 }
@@ -129,29 +129,29 @@ function EntryShell({
     <div className="squircle rounded-card border border-ink-200 p-3 dark:border-ink-700">
       <div className="mb-2 flex items-center gap-2">
         <span className="min-w-0 flex-1 truncate text-sm font-medium">
-          {title || <span className="text-ink-400">Untitled</span>}
+          {title || <span className="text-ink-500 dark:text-ink-400">Untitled</span>}
         </span>
         <button
           type="button"
           onClick={() => onMove(-1)}
-          className={`${ICON_BUTTON} text-ink-400 hover:text-ink-700`}
-          title="Move up"
+          className={`${ICON_BUTTON} text-ink-500 dark:text-ink-400 hover:text-ink-700`}
+          aria-label="Move up"
         >
           ↑
         </button>
         <button
           type="button"
           onClick={() => onMove(1)}
-          className={`${ICON_BUTTON} text-ink-400 hover:text-ink-700`}
-          title="Move down"
+          className={`${ICON_BUTTON} text-ink-500 dark:text-ink-400 hover:text-ink-700`}
+          aria-label="Move down"
         >
           ↓
         </button>
         <button
           type="button"
           onClick={onRemove}
-          className={`${ICON_BUTTON} text-ink-400 hover:text-red-600`}
-          title="Delete"
+          className={`${ICON_BUTTON} text-ink-500 dark:text-ink-400 hover:text-red-600`}
+          aria-label="Delete"
         >
           ✕
         </button>
@@ -385,8 +385,8 @@ export function ProfileEditor({ profile }: { profile: MasterProfile }) {
               <button
                 type="button"
                 onClick={() => languages.remove(index)}
-                className={`${ICON_BUTTON} text-ink-400 hover:text-red-600`}
-                title="Remove"
+                className={`${ICON_BUTTON} text-ink-500 dark:text-ink-400 hover:text-red-600`}
+                aria-label="Remove"
               >
                 ✕
               </button>
@@ -418,7 +418,7 @@ export function ProfileEditor({ profile }: { profile: MasterProfile }) {
       )}
 
       {dirty && (
-        <p className="text-xs text-ink-500">
+        <p className="text-xs text-ink-500 dark:text-ink-400">
           Unsaved changes — the button above writes them.
           {serverMoved && (
             <>
@@ -446,7 +446,7 @@ function Section({
   return (
     <div className="space-y-2">
       <div className="flex items-center justify-between">
-        <h3 className="text-xs font-semibold uppercase tracking-wide text-ink-500">{title}</h3>
+        <h3 className="text-xs font-semibold uppercase tracking-wide text-ink-500 dark:text-ink-400">{title}</h3>
         <button
           type="button"
           onClick={onAdd}

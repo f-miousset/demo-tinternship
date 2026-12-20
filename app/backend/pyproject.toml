@@ -1,6 +1,6 @@
 [project]
 name = "tinternship-backend"
-version = "1.0.0"
+version = "2.0.0"
 description = "Multi-agent backend that finds internships and tailors applications, with full decision tracing."
 authors = [
     { name = "Tinternship contributors" }
@@ -52,7 +52,7 @@ dev = [
 ]
 
 [build-system]
-requires = ["uv_build>=0.12.3,<0.13.0"]
+requires = ["uv_build>=0.13.0,<0.14.0"]
 build-backend = "uv_build"
 
 [tool.pytest.ini_options]

@@ -22,7 +22,7 @@ is applied. That snapshot is what "restore defaults" puts back, and what
 `save()` compares against to decide a row is redundant.
 
 The baseline is the field default on `Settings` — *not* `.env`, which no longer
-carries these seven. An environment variable still overrides that default if one
+carries these eight. An environment variable still overrides that default if one
 is set, which is the bootstrap path for a machine that has to come up on
 something else; it is not how you change a setting day to day. Saying "`.env`"
 where this really means "the starting value" is what made the UI claim `.env`
@@ -54,7 +54,7 @@ class Knob:
     key: str
     label: str
     help: str
-    kind: Literal["model", "number"]
+    kind: Literal["model", "number", "toggle"]
     minimum: float | None = None
     maximum: float | None = None
     step: float | None = None
@@ -118,6 +118,16 @@ KNOBS: tuple[Knob, ...] = (
         maximum=5,
         step=1,
         integer=True,
+    ),
+    Knob(
+        key="follow_ups_enabled",
+        label="Follow-up reminders",
+        help=(
+            "Raise applications nobody has answered — the Tracker badge, the panel, the "
+            "phone notification — and draft the chase email in the background. Off, "
+            "you can still write one from an application's page whenever you want."
+        ),
+        kind="toggle",
     ),
     Knob(
         key="follow_up_after_days",
@@ -207,6 +217,17 @@ def _coerce(knob: Knob, raw: Any) -> Any:
                 "part of the Gemini API and does not work on a local model."
             )
         return value
+
+    if knob.kind == "toggle":
+        # Stored as `str(value)`, so the row reads back as "True" / "False".
+        if isinstance(raw, bool):
+            return raw
+        text = str(raw).strip().lower()
+        if text in {"true", "1", "on", "yes"}:
+            return True
+        if text in {"false", "0", "off", "no"}:
+            return False
+        raise ValueError(f"{knob.label} must be on or off.")
 
     try:
         number = float(raw)

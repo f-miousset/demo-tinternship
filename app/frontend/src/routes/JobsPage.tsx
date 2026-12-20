@@ -13,6 +13,7 @@ import {
   RunProgress,
   ScoreBadge,
   Spinner,
+  Toggletip,
 } from "../components/ui";
 import { AddPostingBox, type AddMode } from "../components/jobs/AddPostingBox";
 import { replyTo, type ChatTurn } from "../components/jobs/searchReply";
@@ -208,10 +209,7 @@ export function JobsPage() {
           >
             Trash{discarded > 0 ? ` (${discarded})` : ""}
           </Button>
-          <label
-            className="flex flex-1 items-center gap-2 text-sm text-ink-500 sm:flex-none"
-            title="How many ranked postings one run comes back with. More results means more searches, so the run costs more and takes longer."
-          >
+          <label className="flex flex-1 items-center gap-2 text-sm text-ink-500 dark:text-ink-400 sm:flex-none">
             <span className="whitespace-nowrap">
               results{" "}
               <span className="font-semibold tabular-nums text-ink-700 dark:text-ink-200">
@@ -229,6 +227,15 @@ export function JobsPage() {
               className="w-full accent-accent-600 disabled:opacity-50 sm:w-24"
             />
           </label>
+          {/* Why more is not free — a toggletip rather than the `title` it was
+              until 2026-12-16, which a phone could never show (AUDIT A-011). */}
+          <Toggletip
+            tip="How many ranked postings one run comes back with. More results means more searches, so the run costs more and takes longer."
+            className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full border border-ink-300 text-xs font-semibold text-ink-600 dark:border-ink-600 dark:text-ink-300"
+            label="About the number of results"
+          >
+            ?
+          </Toggletip>
           <Button onClick={() => void runSearch()} disabled={search.running}>
             {search.running ? "Searching…" : "Run Investigator"}
           </Button>

@@ -170,6 +170,12 @@ class ApplicationStatus(StrEnum):
     `interview` rows are rewritten to `hr_pre_call`, the first round, by the same
     retirement migration. `INTERVIEW_STATUSES` is the four as a group; anything
     that asks "is this application interviewing" asks that, never one value.
+
+    `offer_declined` was added on 2026-10-25, right after `offer`: an offer the
+    candidate turned down. `withdrawn` could not say it — that is walking away
+    before any answer — and leaving it on `offer` read as still deciding. It is
+    still an offer for every tally (a company answered, and said yes), so
+    `OFFER_STATUSES` is the two as a group.
     """
 
     SAVED = "saved"
@@ -180,6 +186,7 @@ class ApplicationStatus(StrEnum):
     TECHNICAL_TEST = "technical_test"
     MANAGER_INTERVIEW = "manager_interview"
     OFFER = "offer"
+    OFFER_DECLINED = "offer_declined"
     REJECTED = "rejected"
     GHOSTED = "ghosted"
     WITHDRAWN = "withdrawn"
@@ -193,6 +200,14 @@ INTERVIEW_STATUSES: tuple[str, ...] = (
     ApplicationStatus.HR_INTERVIEW,
     ApplicationStatus.TECHNICAL_TEST,
     ApplicationStatus.MANAGER_INTERVIEW,
+)
+
+
+# An offer, whether or not the candidate took it. Every tally that counts offers
+# — the feedback digest, the Tracker's outcomes — counts both.
+OFFER_STATUSES: tuple[str, ...] = (
+    ApplicationStatus.OFFER,
+    ApplicationStatus.OFFER_DECLINED,
 )
 
 

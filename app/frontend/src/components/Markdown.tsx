@@ -57,10 +57,10 @@ function Anchor({ href, children }: { href?: string; children?: ReactNode }) {
 const BLOCK: Components = {
   p: ({ children }) => <p className="mb-3 last:mb-0">{children}</p>,
   ul: ({ children }) => (
-    <ul className="mb-3 list-disc space-y-1 pl-5 last:mb-0 marker:text-ink-400">{children}</ul>
+    <ul className="mb-3 list-disc space-y-1 pl-5 last:mb-0 marker:text-ink-500 dark:marker:text-ink-400">{children}</ul>
   ),
   ol: ({ children }) => (
-    <ol className="mb-3 list-decimal space-y-1 pl-5 last:mb-0 marker:text-ink-400">{children}</ol>
+    <ol className="mb-3 list-decimal space-y-1 pl-5 last:mb-0 marker:text-ink-500 dark:marker:text-ink-400">{children}</ol>
   ),
   // Nested lists sit against their parent item, not a blank line away from it.
   li: ({ children }) => <li className="[&>ol]:mb-0 [&>ol]:mt-1 [&>ul]:mb-0 [&>ul]:mt-1">{children}</li>,
@@ -91,8 +91,14 @@ const BLOCK: Components = {
       {children}
     </code>
   ),
+  // Focusable and named, because it scrolls sideways and Safari gives a
+  // keyboard no other way into a scroller (A-007).
   pre: ({ children }) => (
-    <pre className="mb-3 overflow-x-auto rounded-lg bg-black/10 p-3 text-xs last:mb-0 dark:bg-white/10 [&_code]:bg-transparent [&_code]:p-0">
+    <pre
+      tabIndex={0}
+      role="region"
+      aria-label="Code"
+      className="mb-3 overflow-x-auto rounded-lg bg-black/10 p-3 text-xs last:mb-0 dark:bg-white/10 [&_code]:bg-transparent [&_code]:p-0">
       {children}
     </pre>
   ),

@@ -116,6 +116,7 @@ class TestWhoGetsRaised:
             ApplicationStatus.SAVED,
             ApplicationStatus.PREPARING,
             ApplicationStatus.OFFER,
+            ApplicationStatus.OFFER_DECLINED,
             ApplicationStatus.REJECTED,
             ApplicationStatus.GHOSTED,
             ApplicationStatus.WITHDRAWN,
@@ -257,6 +258,18 @@ class TestDrafts:
         assert payload["after_days"] == follow_up.after_days()
         assert payload["follow_ups"] == []
 
+    def test_switching_reminders_off_raises_nothing(self, monkeypatch):
+        """The badge, the panel and the system alert all read `pending()`."""
+        from tinternship_backend.config import get_settings
+
+        _application(days_ago=30)
+        monkeypatch.setattr(get_settings(), "follow_ups_enabled", False)
+
+        payload = follow_up.pending()
+
+        assert payload["enabled"] is False
+        assert payload["follow_ups"] == []
+
 
 class TestTheSweep:
     """The background pass, with the model call stubbed out."""
@@ -311,6 +324,15 @@ class TestTheSweep:
         await follow_up.sweep()
 
         assert drafted == [application_id]
+
+    async def test_does_nothing_with_reminders_switched_off(self, drafted, monkeypatch):
+        from tinternship_backend.config import get_settings
+
+        _application(days_ago=30)
+        monkeypatch.setattr(get_settings(), "follow_ups_enabled", False)
+
+        assert await follow_up.sweep() == {"due": 0, "drafted": 0, "failed": 0}
+        assert drafted == []
 
     async def test_one_failure_does_not_stop_the_rest(self, monkeypatch):
         from tinternship_backend.config import get_settings
@@ -486,7 +508,7 @@ class TestEndpoints:
         response = client.get("/api/applications/follow-ups")
 
         assert response.status_code == 200
-        assert set(response.json()) == {"after_days", "follow_ups"}
+        assert set(response.json()) == {"after_days", "enabled", "follow_ups"}
 
     def test_serves_the_due_list_with_its_draft(self, client):
         application_id = _application(days_ago=20)
