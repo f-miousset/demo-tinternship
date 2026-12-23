@@ -7,7 +7,7 @@ is logged on Traces like a real one, with the real agents' names — the tokens
 and cost there are illustrative, and each event says it was simulated.
 
 | where | endpoint | what comes back |
-|---|---|---|
+| --- | --- | --- |
 | Jobs → chat / Run Investigator | `POST /api/jobs/search` | the focus is matched to one of three canned searches (energy, NLP, the brief as written) by keyword; the first time, its postings are revealed on the deck; after that it finds the same postings again and says so |
 | Jobs → + → Link | `POST /api/jobs/import` | the suggested link reveals *Papyrus AI* and puts it on the Tracker; **any other link is answered with an error that says why** |
 | Jobs → + → Text | `POST /api/jobs/import-text` | text naming *Tidewater* reveals that posting; anything else gets the same explanatory error |
@@ -26,7 +26,7 @@ has an answer for, and a toast says what happened. Boxes are found by the
 attributes the app already gives them, so the app stays unmodified:
 
 | box | found by | fills |
-|---|---|---|
+| --- | --- | --- |
 | Jobs chat | `placeholder` starting "A company, a kind of role" | the next canned search not yet run |
 | Paste a link | `placeholder="Paste a job posting link"` | the Papyrus AI link |
 | Paste a posting | `placeholder` starting "Paste the whole posting" | the Tidewater posting's text |

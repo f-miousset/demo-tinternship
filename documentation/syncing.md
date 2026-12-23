@@ -9,12 +9,8 @@ kinds of tag to sync from, and they are different amounts of work:
 | `vN` (`v1`, `v2`, …) — a **feature release** | everything labelled `vN:` since the last one: screens, endpoints, response fields, agent runs | the full procedure below: the mock follows the app |
 | `vN.0.M` (`v2.0.1`, …) — a **patch release**, cut from the private repo's `demo` branch | only commits labelled `security:` or `migration:`, and Renovate's `[SECURITY]` bumps; nothing a visitor can see | sync, run the gate, commit |
 
-`app/` held `v1` from 2026-10-07 and `v2` from 2026-12-20. Why patch releases
-exist (2026-12-20): v2 took ten weeks, and two security fixes that reached the
-real app within days — a certifi CA update and Renovate's pypdf fix — waited
-for it here. The private repo now forwards those to a `demo` branch between
-releases and holds feature work back; how it decides is its
-`documentation/development.md` → *The demo branch*.
+**Patch releases exist so that a security fix does not wait for a feature release** (2026-12-20: two fixes had waited ten weeks for `v2`).
+The private repository forwards those fixes to its `demo` branch. How it chooses them is in its `documentation/development.md` → *The demo branch*.
 
 ## A patch release
 
@@ -65,15 +61,6 @@ the fix, and the commit belongs back on the private repo's feature line.
    (version `N+1.0.0`, a `## vN+1 — unreleased` section, commit prefix
    `vN+1:`) and push `main`, `demo` and the tag — its `development.md` →
    *Releasing a feature line* is the checklist.
-
-### What v2 needed (2026-12-20)
-
-Two contract changes, both in `mock/serialise.ts` / `mock/routes.ts`: the
-*Follow-up reminders* switch (a `toggle` knob — the first non-number, non-model
-one — that empties `GET /api/applications/follow-ups`, adds `enabled` to it and
-`reminders` to an application's `silence`), and the `offer_declined` status,
-which needed nothing (it is not a waiting status). Everything else in v2 was
-the frontend, which the demo runs unmodified.
 
 ## What is never copied
 

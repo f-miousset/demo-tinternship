@@ -25,7 +25,7 @@ are fictional.
 Open it on your phone — it installs as an app — or a desktop browser:
 
 | try | what happens |
-|---|---|
+| --- | --- |
 | **Jobs** — swipe the deck | right saves to the Tracker, left discards, up pins, down defers |
 | **Run Investigator**, or tap the chat box | the box fills with a search the demo knows; send it and watch the four agents run and new postings land |
 | **+ → Link**, tap the box | a posting's link fills in; the Reader scores it and it goes straight to your Tracker |

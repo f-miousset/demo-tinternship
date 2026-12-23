@@ -1,7 +1,7 @@
 # The mock API — `demo/src/mock/`
 
 | file | does |
-|---|---|
+| --- | --- |
 | `install.ts` | replaces `window.fetch` for same-origin `/api/*`; everything else passes through |
 | `routes.ts` | the route table — one entry per endpoint the app calls, each naming the backend handler it stands in for — and the agent runs |
 | `serialise.ts` | the backend's read side: deck order (`recency.score`), Tracker views, follow-up silence and the reminders switch, setup progress, trace stats |

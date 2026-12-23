@@ -10,7 +10,7 @@ not cache the demo's prebuilt documents. It registers on the window's `load`
 event, which is why the demo's entry must import the app statically
 ([gotchas.md](gotchas.md)).
 
-**`System` shows what it resolves to** (since 2026-12-14, Liquid Glass recipe § 4.1b, AUDIT A-006): wherever the System icon is drawn it wears a small sun or moon for the theme the device is giving right now, and its accessible name adds "currently light" or "currently dark". Without it, on a light device System and Light looked identical, so following the device could not be told from agreeing with it today.
+**`System` shows the theme that it gives now**, with a small sun or moon and "currently light" or "currently dark" for a screen reader. Without that, System and Light look the same on a light device.
 
 The demo adds two things of its own (`demo/src/demo.css`, on the app's tokens):
 

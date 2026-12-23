@@ -1,33 +1,19 @@
-# Tinternship — a public, AI-free demo, and the real app's code
+# Tinternship — a public demo without AI, and the real app's code
 
-A portfolio demo of **Tinternship**, a team of AI agents that finds internships
-and fills in the candidate's own CV and cover letter for each one. The demo at
-<https://demo-tinternship.fmiousset.com> is the real app's frontend over a mock
-API in the visitor's browser: **no model is ever called**, every agent answer is
-pre-written, and every visitor's data stays in their own browser. `app/` holds
-the real app's code (a sanitised snapshot of a release tag of the private
-repository — `v2` and its security patches since 2026-12-20), published for auditing and for self-hosting with one API key.
+Tinternship is a team of AI agents that finds internships and fills in the candidate's own CV and cover letter for each one.
+**The demo is the real app's frontend over a mock API in the browser.** It calls no model, every agent answer is written in advance, and a visitor's data stays in their browser.
+`app/` holds the real app's code, copied from a tag of the private repository and cleaned, to audit or to host. `snapshot.json` says which tag.
 
-This file is an **index** — the facts live in [`documentation/`](documentation/).
-Open the one file the task needs.
+## Documentation is part of every task
 
----
+**Before you finish a task that changed a file, update the documentation in the same task.** Read again the topics that your change touches, and make them describe the system as it is now.
+Correct the comments in the code too. If something surprised you, add it to [gotchas.md](documentation/gotchas.md) with its cause and the date.
+A document that describes the old behaviour is worse than none, because the next reader trusts it.
 
-## ⚠ Documentation is part of every task
+## Which file to open
 
-Before finishing ANY change on disk, update the documentation in the same task:
-re-read the topic files your change touches and make them describe the system
-as it now is, record the *why* with the date in
-[gotchas.md](documentation/gotchas.md) when something bit, and update in-file
-comments. A doc describing behaviour you just changed is wrong, and wrong docs
-are trusted.
-
----
-
-## The documentation map
-
-| read this | when you are… |
-|---|---|
+| file | open it when you are… |
+| --- | --- |
 | [README.md](README.md) | explaining the project to someone else — the outside view |
 | [architecture.md](documentation/architecture.md) | new here: the four parts, how the mock replaces the backend, why |
 | [mock-api.md](documentation/mock-api.md) | touching `demo/src/mock/`: routes, state, serialisers, ids |
@@ -40,8 +26,6 @@ are trusted.
 | [mobile-and-pwa.md](documentation/mobile-and-pwa.md) | the Demo pill, the toast, anything at 375 px |
 | [gotchas.md](documentation/gotchas.md) | **before changing anything clever** — every trap already fallen into |
 | [AUDIT.md](documentation/AUDIT.md) | **before touching the front end** — open web-quality findings (Modern Web Guidance), and what was fixed or dismissed |
-
----
 
 ## Rules that must not be broken
 
@@ -63,8 +47,6 @@ are trusted.
    and its own React root; anything that would need an app change is wrong here.
 6. **Mobile first, both themes.** Check 375 px, light and dark.
 7. **Lint is a gate**: `make verify` passes before anything is committed.
-
----
 
 ## How work lands
 

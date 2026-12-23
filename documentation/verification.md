@@ -4,7 +4,7 @@
 same targets, so there is one definition of each command.
 
 | target | checks |
-|---|---|
+| --- | --- |
 | `make public` | `ci/check-privacy.py`: a hashed denylist (the original candidate's identity and school, the owner's other private projects and storage), private-infrastructure words, any host on the owner's domain except the demo's, e-mails outside `example.org`/`example.com`, non-noreply commit identities. Reads inside every `.docx`. |
 | `make lint` | eslint `--max-warnings 0` (the app's rules), ruff on the seed builder, shellcheck |
 | `make typecheck` | `tsc` — the mock against the app's own types |
@@ -25,14 +25,17 @@ same targets, so there is one definition of each command.
   prove, so the `notifier` job asserts its credentials every run and sends one
   real message whenever the workflow changes. The secrets are synced from the
   owner's machine.
-- **Renovate** (`renovate.json`) ignores `app/**`: a bump there would make the
-  published code differ from the tag it claims to be. Patches, pins, digests
-  and devDependency minors automerge after the gate, as does lockfile
-  maintenance, **exempt from the 3-day hold since 2026-10-14** (`minimumReleaseAge: null`, the last `packageRules` entry): a lockfile refresh has no release timestamp, and Renovate's default `minimumReleaseAgeBehaviour: timestamp-required` left its `renovate/stability-days` pending forever, so it never automerged; majors, base images and
-  the workflow's own actions wait for a person. TypeScript is held below 7
-  until typescript-eslint supports it — Renovate proposed the major within a
-  minute of the first push (2026-10-08), from a config that had dropped the
-  hold.
+- **`gate` is the check that Renovate waits for.** It fails if any other job did not succeed.
+
+## Renovate
+
+- **It ignores `app/**`**, because a bump there would make the published code differ from its tag.
+- **These merge by themselves after the gate:** patches, pins, digests, minor versions of development dependencies, and the refresh of the lockfile.
+- **These wait for a person:** majors, minor versions of the other dependencies, base images, and the actions of the workflow.
+- **A release waits 3 days, except the refresh of the lockfile.** That one has no release date, so Renovate would wait for ever.
+- **TypeScript stays below 7** until `typescript-eslint` supports it.
+
+The reason for each setting is in the `description` fields of `renovate.json`.
 
 ## What could still be green and wrong
 

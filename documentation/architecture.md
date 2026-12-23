@@ -7,7 +7,7 @@ Tracker, the application page, Account, Settings and Traces are
 replaced is the one thing a public demo cannot have — the API and the agents
 behind it.
 
-```
+```text
 browser ─────────────────────────────────────────────────────────────────────┐
 │  demo/src/main.demo.tsx  (static imports, evaluated in this order)          │
 │    1. ./mock/boot        window.fetch for /api/* → demo/src/mock/routes.ts  │
@@ -29,7 +29,7 @@ nginx (Dockerfile) — static files; every POST/PUT/PATCH/DELETE → 404/405
 ## The four parts of the repository
 
 | path | what it is | who writes it |
-|---|---|---|
+| --- | --- | --- |
 | `app/` | a sanitised copy of a release tag of the real app — `snapshot.json` says which — backend (the agents, prompts, rubrics), frontend, Dockerfiles | `scripts/sync-from-tinternship.sh`, never by hand |
 | `demo/` | the mock API, the demo notice and auto-fill, the static files the build serves | by hand, except `demo/static/` (the seed builder) |
 | `seed/world.py` + `scripts/build_seed.py` | the fictional world, and the script that runs it through the real backend to produce `demo/static/` | by hand / `make seed` |

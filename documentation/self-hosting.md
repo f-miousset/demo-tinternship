@@ -8,7 +8,7 @@ Jekyll over it.
 
 ## `selfhost/`
 
-```
+```text
 docker compose up -d --build     (from selfhost/, after cp ../app/.env.example .env)
   gateway   nginx:1.31-alpine   127.0.0.1:${PORT:-8080} → /api → api:8000, / → web:80
   api       app/deploy/Dockerfile.api   FastAPI + the agents; ./data mounted at /app/data
@@ -28,10 +28,7 @@ does that routing; `gateway.conf` is the same rule for one machine, with
 published on `127.0.0.1`; the guide tells readers to put an authenticating proxy
 in front before exposing it, never to open the port.
 
-**Verified 2026-10-08**: built from scratch with a dummy key — all three
-containers up (api and web healthy), `/api/health` ok through the gateway, the
-UI served, and a search stream returning the backend's own "Gemini rejected the
-API key" error event, unbuffered.
+**Checked by hand on 2026-10-08, with `v1`, and by no test since**: three containers up, `/api/health` answers through the gateway, and a search with a wrong key shows the backend's own error, without buffering.
 
 ## `selfhost/example-documents/`
 
