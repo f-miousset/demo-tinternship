@@ -42,6 +42,12 @@
 **Cause:** every sheet with a field that fills by itself rises from the bottom.
 **Fix (2026-10-08):** the toast is at the top.
 
+### An opaque block shows inside the glass on an iPhone
+
+**Cause:** WebKit draws the blur of a `backdrop-filter` about 28 px to the right and 20 px down of its pane when the same element has `corner-shape: squircle`. Safari has `corner-shape`, so `@supports` does not help. The app in `app/` still asks for it.
+**Fix (2026-12-30):** `demo.css` sets `corner-shape: round` on the glass and on what is inside it, because `app/` is never edited here. The app itself is fixed in its `v3`: remove the rule after that sync.
+**Do not undo** before that. Chrome draws it correctly, so look in WebKit.
+
 ## The checks
 
 ### `CSSProperties` is not assignable, in `app/`, after `make app-test`

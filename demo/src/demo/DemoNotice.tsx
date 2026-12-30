@@ -64,14 +64,14 @@ export function DemoNotice() {
       <button
         type="button"
         onClick={() => setOpen(true)}
-        className="demo-pill glass squircle rounded-full px-3 text-xs font-semibold text-ink-800 dark:text-ink-100"
+        className="demo-pill glass rounded-full px-3 text-xs font-semibold text-ink-800 dark:text-ink-100"
         aria-label="About this demo"
       >
         <span aria-hidden="true" className="demo-pill-dot" /> Demo
       </button>
 
       {hint && (
-        <div role="status" className="demo-toast glass squircle rounded-control px-4 py-3 text-sm text-ink-800 dark:text-ink-100">
+        <div role="status" className="demo-toast glass rounded-control px-4 py-3 text-sm text-ink-800 dark:text-ink-100">
           {hint}
         </div>
       )}

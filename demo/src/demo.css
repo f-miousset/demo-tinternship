@@ -43,3 +43,12 @@
     bottom: max(1rem, env(safe-area-inset-bottom));
   }
 }
+
+/* The app of this snapshot asks for `corner-shape: squircle` on its glass, and
+   WebKit then draws the blur beside the pane. `app/` is a copy that nobody edits,
+   so the correction is here, one class deeper than the app's rule. What is in a
+   pane follows it. Remove this after the sync of v3, which has the fix.
+   → documentation/gotchas.md */
+:root :is(.glass, .glass-heavy, .glass .squircle, .glass-heavy .squircle) {
+  corner-shape: round;
+}
