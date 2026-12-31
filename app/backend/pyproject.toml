@@ -1,6 +1,6 @@
 [project]
 name = "tinternship-backend"
-version = "2.0.0"
+version = "2.0.1"
 description = "Multi-agent backend that finds internships and tailors applications, with full decision tracing."
 authors = [
     { name = "Tinternship contributors" }
